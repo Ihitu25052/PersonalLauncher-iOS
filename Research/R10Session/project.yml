@@ -17,8 +17,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.personal.launcher.sessionlab
-        MARKETING_VERSION: "0.4.102"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "0.4.103"
+        CURRENT_PROJECT_VERSION: "2"
         INFOPLIST_FILE: Info.plist
         GENERATE_INFOPLIST_FILE: NO
         TARGETED_DEVICE_FAMILY: "1"
