@@ -6,6 +6,7 @@
 #import <stdlib.h>
 #import <string.h>
 #import <limits.h>
+#import <QuartzCore/QuartzCore.h>
 
 static NSString *const HostID = @"com.personal.launcher.r6lab";
 static NSString *statePath(NSString *name) {
@@ -70,27 +71,61 @@ static BOOL runGuest(NSString *route, int argc, char **argv) {
 }
 @interface LabController : UIViewController
 @property(nonatomic,strong) UILabel *status;
+@property(nonatomic,strong) UIStackView *diagnostics;
 @end
 @implementation LabController
+- (UIButton *)button:(NSString *)title route:(NSString *)route action:(SEL)action {
+    UIButton *b=[UIButton buttonWithType:UIButtonTypeSystem];
+    [b setTitle:title forState:UIControlStateNormal];
+    b.accessibilityIdentifier=route;
+    [b addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
+    [b.heightAnchor constraintGreaterThanOrEqualToConstant:44].active=YES;
+    return b;
+}
+- (UILabel *)label:(NSString *)value style:(UIFontTextStyle)style {
+    UILabel *label=[UILabel new]; label.text=value; label.numberOfLines=0;
+    label.font=[UIFont preferredFontForTextStyle:style];
+    label.adjustsFontForContentSizeCategory=YES; return label;
+}
 - (void)viewDidLoad {
     [super viewDidLoad]; self.view.backgroundColor=UIColor.systemBackgroundColor;
-    UIStackView *stack=[[UIStackView alloc] init]; stack.axis=UILayoutConstraintAxisVertical; stack.spacing=14; stack.translatesAutoresizingMaskIntoConstraints=NO;
-    [self.view addSubview:stack]; [NSLayoutConstraint activateConstraints:@[[stack.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor constant:20],[stack.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor constant:20],[stack.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor constant:-20]]];
-    UILabel *title=[UILabel new]; title.text=@"R6 LAB — disposable host"; title.font=[UIFont preferredFontForTextStyle:UIFontTextStyleTitle2]; title.numberOfLines=0; [stack addArrangedSubview:title];
-    self.status=[UILabel new]; self.status.numberOfLines=0; self.status.text=readState(@"R6-last.txt") ?: @"No trial yet"; [stack addArrangedSubview:self.status];
-    UILabel *warning=[UILabel new]; warning.numberOfLines=0; warning.text=@"Offline only. No account, no sensitive files, no camera or network permission. Each trial requires force-close and reopen. Guest code shares the lab sandbox; no isolation claim."; [stack addArrangedSubview:warning];
-    for(NSString *route in @[@"Translate:load",@"Translate:entry",@"TetherCam:load",@"TetherCam:entry"]) {
-        UIButton *b=[UIButton buttonWithType:UIButtonTypeSystem]; [b setTitle:route forState:UIControlStateNormal]; b.accessibilityIdentifier=route; [b addTarget:self action:@selector(arm:) forControlEvents:UIControlEventTouchUpInside]; [stack addArrangedSubview:b];
+    UIScrollView *scroll=[UIScrollView new]; scroll.translatesAutoresizingMaskIntoConstraints=NO; [self.view addSubview:scroll];
+    UIStackView *stack=[UIStackView new]; stack.axis=UILayoutConstraintAxisVertical; stack.spacing=14; stack.translatesAutoresizingMaskIntoConstraints=NO; [scroll addSubview:stack];
+    UILayoutGuide *safe=self.view.safeAreaLayoutGuide;
+    [NSLayoutConstraint activateConstraints:@[[scroll.topAnchor constraintEqualToAnchor:safe.topAnchor],[scroll.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor],[scroll.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor],[scroll.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor],[stack.topAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.topAnchor constant:20],[stack.bottomAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.bottomAnchor constant:-20],[stack.leadingAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.leadingAnchor constant:20],[stack.trailingAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.trailingAnchor constant:-20],[stack.widthAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.widthAnchor constant:-40]]];
+    [stack addArrangedSubview:[self label:@"Personal Launcher" style:UIFontTextStyleLargeTitle]];
+    [stack addArrangedSubview:[self label:@"Select an app, close Launcher in the app switcher, then reopen. Close and reopen again to return to this menu." style:UIFontTextStyleBody]];
+    for(NSString *guest in @[@"Translate",@"TetherCam"]) {
+        UIButton *b=[self button:guest route:[guest stringByAppendingString:@":entry"] action:@selector(selectApp:)];
+        b.backgroundColor=UIColor.secondarySystemBackgroundColor; b.layer.cornerRadius=12;
+        b.titleLabel.font=[UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];
+        [stack addArrangedSubview:b];
     }
-    UIButton *cancel=[UIButton buttonWithType:UIButtonTypeSystem]; [cancel setTitle:@"Cancel pending trial" forState:UIControlStateNormal]; [cancel addTarget:self action:@selector(cancel) forControlEvents:UIControlEventTouchUpInside]; [stack addArrangedSubview:cancel];
+    [stack addArrangedSubview:[self label:@"YouTube Plus — unavailable (review pending)" style:UIFontTextStyleFootnote]];
+    self.status=[self label:@"" style:UIFontTextStyleBody]; [stack addArrangedSubview:self.status];
+    NSString *pending=readState(@"R6-route.txt"); self.status.text=pending?[NSString stringWithFormat:@"Selected: %@. Close and reopen.",pending]:@"Ready to select an app.";
+    [stack addArrangedSubview:[self button:@"Cancel selection" route:nil action:@selector(cancel)]];
+    [stack addArrangedSubview:[self button:@"Diagnostics" route:nil action:@selector(toggleDiagnostics)]];
+    self.diagnostics=[UIStackView new]; self.diagnostics.axis=UILayoutConstraintAxisVertical; self.diagnostics.spacing=8; self.diagnostics.hidden=YES; [stack addArrangedSubview:self.diagnostics];
+    [self.diagnostics addArrangedSubview:[self label:readState(@"R6-last.txt") ?: @"No trial yet" style:UIFontTextStyleFootnote]];
+    [self.diagnostics addArrangedSubview:[self label:@"Experimental shared sandbox. Do not enter sensitive data. This is not app isolation." style:UIFontTextStyleFootnote]];
+    for(NSString *route in @[@"Translate:load",@"Translate:entry",@"TetherCam:load",@"TetherCam:entry"]) {
+        [self.diagnostics addArrangedSubview:[self button:route route:route action:@selector(arm:)]];
+    }
 }
+- (void)selectApp:(UIButton *)sender {
+    NSString *route=sender.accessibilityIdentifier;
+    if (![@[@"Translate:entry",@"TetherCam:entry"] containsObject:route]) return;
+    self.status.text=writeState(@"R6-route.txt",route)?[NSString stringWithFormat:@"Selected: %@. Close and reopen Launcher.",[route componentsSeparatedByString:@":"][0]]:@"FAIL writing route";
+}
+- (void)toggleDiagnostics { self.diagnostics.hidden=!self.diagnostics.hidden; }
 - (void)arm:(UIButton*)sender {
     NSString *route=sender.accessibilityIdentifier;
-    UIAlertController *a=[UIAlertController alertControllerWithTitle:@"Arm next cold launch?" message:@"Use only offline and without personal data. Close this lab in app switcher then reopen." preferredStyle:UIAlertControllerStyleAlert];
+    UIAlertController *a=[UIAlertController alertControllerWithTitle:@"Arm next cold launch?" message:@"Use without personal data. Close this lab in app switcher then reopen." preferredStyle:UIAlertControllerStyleAlert];
     [a addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
     [a addAction:[UIAlertAction actionWithTitle:@"Arm" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action){ self.status.text=writeState(@"R6-route.txt",route)?[NSString stringWithFormat:@"Armed: %@. Force-close lab and reopen.",route]:@"FAIL writing route"; }]]; [self presentViewController:a animated:YES completion:nil];
 }
-- (void)cancel { [[NSFileManager defaultManager] removeItemAtPath:statePath(@"R6-route.txt") error:nil]; self.status.text=@"Pending trial cancelled"; }
+- (void)cancel { NSError *err=nil; NSFileManager *fm=NSFileManager.defaultManager; NSString *path=statePath(@"R6-route.txt"); BOOL ok=![fm fileExistsAtPath:path] || [fm removeItemAtPath:path error:&err]; self.status.text=ok?@"Pending selection cancelled":@"FAIL cancelling selection"; }
 @end
 @interface LabDelegate : UIResponder<UIApplicationDelegate>
 @property(nonatomic,strong) UIWindow *window;
