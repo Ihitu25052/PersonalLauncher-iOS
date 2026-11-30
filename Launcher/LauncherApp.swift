@@ -1,4 +1,6 @@
 import SwiftUI
+import UIKit
+import Darwin
 import UniformTypeIdentifiers
 
 struct BackupDocument: FileDocument {
@@ -30,6 +32,7 @@ struct HomeView: View {
     @State private var pendingID: String?
     @State private var probeResults: [String] = []
     @State private var entryResult: String?
+    @State private var selectedR4: R4Selection?
     private let store = PersistentStore(root: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("PersistentData", isDirectory: true))
     var body: some View {
         NavigationStack {
@@ -71,6 +74,13 @@ struct HomeView: View {
                         Text("Chỉ chạy executable mẫu tự viết đã được ký. Chưa chạy 3 IPA thật.").font(.footnote).foregroundStyle(.secondary)
                     }
                 }
+                if R4Fixture.available {
+                    Section("R4 — UIKit và dữ liệu mẫu") {
+                        Button("Mở R4 UI A") { selectedR4 = R4Selection(id: "r4-ui-a") }
+                        Button("Mở R4 UI B") { selectedR4 = R4Selection(id: "r4-ui-b") }
+                        Text("Hai phiên UIKit của executable mẫu chuyển đổi; không phải hai tiến trình iOS độc lập.").font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
                 Section("Dữ liệu") {
                     Button("Xuất bản sao lưu JSON") {
                         do {
@@ -78,7 +88,7 @@ struct HomeView: View {
                             export = true
                         } catch { message = error.localizedDescription }
                     }
-                    Text("Bản sao lưu chỉ gồm dữ liệu module mẫu. Lưu ra iCloud Drive hoặc máy tính, không lưu trong Launcher.")
+                    Text("Bản sao lưu chỉ gồm dữ liệu module mẫu, kể cả R4 nếu đã lưu. Lưu ra iCloud Drive hoặc máy tính, không lưu trong Launcher.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 Section("Trạng thái") {
@@ -88,6 +98,13 @@ struct HomeView: View {
             }
             .navigationTitle("Personal Launcher")
             .sheet(item: $selected) { module in ModuleView(module: module, store: store) }
+            .sheet(item: $selectedR4) { item in
+                NavigationStack {
+                    R4FixtureView(id: item.id, store: store)
+                        .navigationTitle(item.id)
+                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { selectedR4 = nil } } }
+                }
+            }
         }
         .task { loadRegistry(); loadIntake() }
         .onOpenURL { url in
@@ -159,4 +176,43 @@ struct ModuleView: View {
         do { try store.write(value, id: module.id); error = nil }
         catch { self.error = error.localizedDescription }
     }
+}
+
+
+struct R4Selection: Identifiable { let id: String }
+
+// Fixed, self-authored framework only. Keep the handle alive for ObjC class lifetime.
+@MainActor enum R4Fixture {
+    private static var handle: UnsafeMutableRawPointer?
+    private static var binary: URL? {
+        Bundle.main.privateFrameworksURL?.appendingPathComponent("PLUIKitProbe.framework/PLUIKitProbe")
+    }
+    static var available: Bool { binary.map { FileManager.default.fileExists(atPath: $0.path) } ?? false }
+    static func make(id: String, store: PersistentStore) throws -> UIViewController {
+        guard ["r4-ui-a", "r4-ui-b"].contains(id), let binary else { throw Failure("Invalid fixture") }
+        if handle == nil { handle = dlopen(binary.path, RTLD_NOW | RTLD_LOCAL) }
+        guard let h = handle else { throw Failure(dlerror().map { String(cString: $0) } ?? "Load failed") }
+        guard let marker = dlsym(h, "pl_r4_marker"), let create = dlsym(h, "pl_r4_create") else { throw Failure("Missing fixture symbols") }
+        let check = unsafeBitCast(marker, to: (@convention(c) () -> Int32).self)
+        guard check() == 0x5234 else { throw Failure("Wrong fixture marker") }
+        let f = unsafeBitCast(create, to: (@convention(c) (UnsafePointer<CChar>, UnsafePointer<CChar>) -> UnsafeMutableRawPointer?).self)
+        let path = try store.location(id).path
+        guard let ptr = id.withCString({ ident in path.withCString { f(ident, $0) } }) else { throw Failure("Factory returned nil") }
+        return Unmanaged<UIViewController>.fromOpaque(ptr).takeRetainedValue()
+    }
+    struct Failure: LocalizedError {
+        let message: String
+        init(_ message: String) { self.message = message }
+        var errorDescription: String? { message }
+    }
+}
+
+struct R4FixtureView: UIViewControllerRepresentable {
+    let id: String
+    let store: PersistentStore
+    func makeUIViewController(context: Context) -> UIViewController {
+        do { return try R4Fixture.make(id: id, store: store) }
+        catch { return UIHostingController(rootView: Text("FAIL R4: \(error.localizedDescription)").padding().textSelection(.enabled)) }
+    }
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
 }
