@@ -69,9 +69,22 @@ static BOOL runGuest(NSString *route, int argc, char **argv) {
     writeState(@"R6-last.txt",[NSString stringWithFormat:@"%@ entry returned %d (UI not verified)",guest,result]);
     return YES; // Never initialize a second UIApplication after entry returns.
 }
+// Only exact, non-parameterized URLs may select an already audited guest.
+static NSString *routeForURL(NSURL *url) {
+    NSString *s=url.absoluteString;
+    if ([s isEqualToString:@"pllauncher-r9://open/translate"]) return @"Translate:entry";
+    if ([s isEqualToString:@"pllauncher-r9://open/tethercam"]) return @"TetherCam:entry";
+    return nil;
+}
+static NSString *routeForQuickAction(NSString *type) {
+    if ([type isEqualToString:@"pllauncher.translate"]) return @"Translate:entry";
+    if ([type isEqualToString:@"pllauncher.tethercam"]) return @"TetherCam:entry";
+    return nil;
+}
 @interface LabController : UIViewController
 @property(nonatomic,strong) UILabel *status;
 @property(nonatomic,strong) UIStackView *diagnostics;
+- (BOOL)selectRoute:(NSString *)route;
 @end
 @implementation LabController
 - (UIButton *)button:(NSString *)title route:(NSString *)route action:(SEL)action {
@@ -105,6 +118,9 @@ static BOOL runGuest(NSString *route, int argc, char **argv) {
     self.status=[self label:@"" style:UIFontTextStyleBody]; [stack addArrangedSubview:self.status];
     NSString *pending=readState(@"R6-route.txt"); self.status.text=pending?[NSString stringWithFormat:@"Selected: %@. Close and reopen.",pending]:@"Ready to select an app.";
     [stack addArrangedSubview:[self button:@"Cancel selection" route:nil action:@selector(cancel)]];
+    [stack addArrangedSubview:[self label:@"Home Screen shortcuts: copy a link, create a Shortcuts Open URLs action and Add to Home Screen. Links select the app for the next cold launch; use only from this menu." style:UIFontTextStyleFootnote]];
+    [stack addArrangedSubview:[self button:@"Copy Translate shortcut URL" route:@"pllauncher-r9://open/translate" action:@selector(copyLink:)]];
+    [stack addArrangedSubview:[self button:@"Copy TetherCam shortcut URL" route:@"pllauncher-r9://open/tethercam" action:@selector(copyLink:)]];
     [stack addArrangedSubview:[self button:@"Diagnostics" route:nil action:@selector(toggleDiagnostics)]];
     self.diagnostics=[UIStackView new]; self.diagnostics.axis=UILayoutConstraintAxisVertical; self.diagnostics.spacing=8; self.diagnostics.hidden=YES; [stack addArrangedSubview:self.diagnostics];
     [self.diagnostics addArrangedSubview:[self label:readState(@"R6-last.txt") ?: @"No trial yet" style:UIFontTextStyleFootnote]];
@@ -113,10 +129,19 @@ static BOOL runGuest(NSString *route, int argc, char **argv) {
         [self.diagnostics addArrangedSubview:[self button:route route:route action:@selector(arm:)]];
     }
 }
-- (void)selectApp:(UIButton *)sender {
-    NSString *route=sender.accessibilityIdentifier;
-    if (![@[@"Translate:entry",@"TetherCam:entry"] containsObject:route]) return;
-    self.status.text=writeState(@"R6-route.txt",route)?[NSString stringWithFormat:@"Selected: %@. Close and reopen Launcher.",[route componentsSeparatedByString:@":"][0]]:@"FAIL writing route";
+- (BOOL)selectRoute:(NSString *)route {
+    if (!route || ![@[@"Translate:entry",@"TetherCam:entry"] containsObject:route]) return NO;
+    [self loadViewIfNeeded];
+    BOOL ok=writeState(@"R6-route.txt",route);
+    self.status.text=ok?[NSString stringWithFormat:@"Selected: %@. Close and reopen Launcher.",[route componentsSeparatedByString:@":"][0]]:@"FAIL writing route";
+    return ok;
+}
+- (void)selectApp:(UIButton *)sender { [self selectRoute:sender.accessibilityIdentifier]; }
+- (void)copyLink:(UIButton *)sender {
+    NSString *s=sender.accessibilityIdentifier;
+    if (!routeForURL([NSURL URLWithString:s])) return;
+    UIPasteboard.generalPasteboard.string=s;
+    self.status.text=[NSString stringWithFormat:@"Copied %@. Paste into Shortcuts > Open URLs.",s];
 }
 - (void)toggleDiagnostics { self.diagnostics.hidden=!self.diagnostics.hidden; }
 - (void)arm:(UIButton*)sender {
@@ -131,7 +156,21 @@ static BOOL runGuest(NSString *route, int argc, char **argv) {
 @property(nonatomic,strong) UIWindow *window;
 @end
 @implementation LabDelegate
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)options { self.window=[[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds]; self.window.rootViewController=[LabController new]; [self.window makeKeyAndVisible]; return YES; }
+- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)options { self.window=[[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds]; self.window.rootViewController=[LabController new]; [self.window makeKeyAndVisible];
+    UIApplicationShortcutItem *item=options[UIApplicationLaunchOptionsShortcutItemKey];
+    if (item) { NSString *route=routeForQuickAction(item.type); if (route) { [(LabController *)self.window.rootViewController selectRoute:route]; return NO; } }
+    return YES;
+}
+- (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenURLOptionsKey,id> *)options {
+    NSString *route=routeForURL(url);
+    if (!route || ![self.window.rootViewController isKindOfClass:LabController.class]) return NO;
+    return [(LabController *)self.window.rootViewController selectRoute:route];
+}
+- (void)application:(UIApplication *)application performActionForShortcutItem:(UIApplicationShortcutItem *)item completionHandler:(void (^)(BOOL))completionHandler {
+    NSString *route=routeForQuickAction(item.type);
+    BOOL ok=route && [self.window.rootViewController isKindOfClass:LabController.class] && [(LabController *)self.window.rootViewController selectRoute:route];
+    completionHandler(ok);
+}
 @end
 int main(int argc,char **argv) {
     @autoreleasepool {
