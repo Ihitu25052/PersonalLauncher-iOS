@@ -10,6 +10,7 @@
 @property(nonatomic) NSUInteger appearances;
 @property(nonatomic,copy) NSString *resourceText;
 @property(nonatomic,copy) NSString *failure;
+@property(nonatomic,copy) NSString *identityReport;
 @end
 @implementation PLR4FixtureController
 - (void)loadView {
@@ -28,7 +29,7 @@
 }
 - (void)viewDidAppear:(BOOL)animated { [super viewDidAppear:animated]; self.appearances++; [self refresh]; }
 - (void)refresh {
-    self.status.text = [NSString stringWithFormat:@"R4 UIKit fixture %@\nResource: %@\nviewDidAppear: %lu\nCounter: %ld\n%@",self.instanceID,self.resourceText,(unsigned long)self.appearances,(long)self.counter,self.failure ?: @"Ready"];
+    self.status.text = [NSString stringWithFormat:@"R4 UIKit fixture %@\nResource: %@\nviewDidAppear: %lu\nCounter: %ld\n%@\n%@",self.instanceID,self.resourceText,(unsigned long)self.appearances,(long)self.counter,self.identityReport ?: @"Identity unavailable",self.failure ?: @"Ready"];
 }
 - (void)increase {
     if (self.failure || self.counter >= 1000000) return;
@@ -55,7 +56,22 @@ __attribute__((visibility("default"))) void *pl_r4_create(const char *identifier
     PLR4FixtureController *vc = [PLR4FixtureController new];
     vc.instanceID = ident; vc.statePath = state;
     vc.resourceText = [text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] ?: @"MISSING";
-    if (![bundle.bundleIdentifier isEqual:@"com.personal.launcher.proof.pluikitprobe"] || ![vc.resourceText isEqual:@"R4_RESOURCE_OK"]) vc.failure = @"FAIL: resource or bundle identity";
+    // Signing tools may rewrite CFBundleIdentifier. Verify fixture identity independently
+    // of that value; do not pretend that the original signing identifier survived.
+    NSString *actualID = bundle.bundleIdentifier;
+    NSString *hostID = NSBundle.mainBundle.bundleIdentifier;
+    NSURL *expected = [NSBundle.mainBundle.privateFrameworksURL URLByAppendingPathComponent:@"PLUIKitProbe.framework" isDirectory:YES];
+    NSString *expectedPath = expected.URLByResolvingSymlinksInPath.path.stringByStandardizingPath;
+    NSString *actualPath = bundle.bundleURL.URLByResolvingSymlinksInPath.path.stringByStandardizingPath;
+    BOOL pathOK = expectedPath.length > 0 && [actualPath isEqualToString:expectedPath];
+    BOOL markerOK = [[bundle objectForInfoDictionaryKey:@"PLFixtureIdentity"] isEqual:@"pl-r4-uikit-fixture-v1"];
+    BOOL idOK = actualID.length > 0 && hostID.length > 0 && ![actualID isEqualToString:hostID];
+    BOOL originalID = [actualID isEqualToString:@"com.personal.launcher.proof.pluikitprobe"];
+    vc.identityReport = [NSString stringWithFormat:@"Bundle ID: %@\nHost ID: %@\nOriginal ID: %@\nFramework path: %@\nFixture marker: %@",actualID ?: @"MISSING",hostID ?: @"MISSING",originalID ? @"MATCH" : @"DIFFERENT",pathOK ? @"PASS" : @"FAIL",markerOK ? @"PASS" : @"FAIL"];
+    if (![vc.resourceText isEqual:@"R4_RESOURCE_OK"]) vc.failure = @"FAIL: resource content";
+    else if (!pathOK) vc.failure = @"FAIL: framework path";
+    else if (!markerOK) vc.failure = @"FAIL: fixture identity marker";
+    else if (!idOK) vc.failure = @"FAIL: missing or host-equal bundle ID";
     if ([[NSFileManager defaultManager] fileExistsAtPath:state]) {
         NSData *data = [NSData dataWithContentsOfFile:state];
         id record = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL] : nil;

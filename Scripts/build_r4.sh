@@ -7,11 +7,11 @@ cp Launcher/registry.json "$stage/registry-original.json"
 trap 'cp "$stage/registry-original.json" Launcher/registry.json; rm -rf "$stage"' EXIT
 cp Config/registry-B.json Launcher/registry.json
 mkdir -p build "$stage/Payload" "$stage/fixture"
-xcodebuild -project PersonalLauncher.xcodeproj -scheme PersonalLauncher -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$PWD/build/DerivedData-R4" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= MARKETING_VERSION=0.4.0 CURRENT_PROJECT_VERSION=8 build
+xcodebuild -project PersonalLauncher.xcodeproj -scheme PersonalLauncher -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$PWD/build/DerivedData-R4" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= MARKETING_VERSION=0.4.0 CURRENT_PROJECT_VERSION=9 build
 app="$stage/Payload/PersonalLauncher.app"
 ditto build/DerivedData-R4/Build/Products/Release-iphoneos/PersonalLauncher.app "$app"
 /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist" | grep -Fx com.personal.launcher.proof
-/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist" | grep -Fx 8
+/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist" | grep -Fx 9
 bash Scripts/embed_probes.sh "$app" B
 f="$stage/fixture"
 xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=16.0 -O1 -Wl,-fixup_chains -Wl,-export_dynamic -Wl,-headerpad,0x1000 Research/EntryProbe/fixture.c -o "$f/PLEntryProbe-executable"
@@ -46,7 +46,7 @@ u, dest=map(pathlib.Path,sys.argv[1:]); name='PLUIKitProbe'
 raw=(u/(name+'-executable')).read_bytes(); binary, metadata=c.convert_fixture(raw)
 path=dest/(name+'.framework'); path.mkdir()
 (path/name).write_bytes(binary); (path/name).chmod(0o755)
-(path/'Info.plist').write_bytes(plistlib.dumps({'CFBundleExecutable':name,'CFBundleIdentifier':'com.personal.launcher.proof.pluikitprobe','CFBundleName':name,'CFBundlePackageType':'FMWK','CFBundleInfoDictionaryVersion':'6.0','CFBundleVersion':'1','CFBundleShortVersionString':'1.0','CFBundleSupportedPlatforms':['iPhoneOS'],'MinimumOSVersion':'16.0'}))
+(path/'Info.plist').write_bytes(plistlib.dumps({'CFBundleExecutable':name,'CFBundleIdentifier':'com.personal.launcher.proof.pluikitprobe','PLFixtureIdentity':'pl-r4-uikit-fixture-v1','CFBundleName':name,'CFBundlePackageType':'FMWK','CFBundleInfoDictionaryVersion':'6.0','CFBundleVersion':'1','CFBundleShortVersionString':'1.0','CFBundleSupportedPlatforms':['iPhoneOS'],'MinimumOSVersion':'16.0'}))
 shutil.copyfile('Research/UIKitFixture/R4Marker.txt',path/'R4Marker.txt')
 print('R4 converted UIKit fixture:',json.dumps(metadata))
 PY4
