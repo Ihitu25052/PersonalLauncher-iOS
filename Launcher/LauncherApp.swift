@@ -29,6 +29,7 @@ struct HomeView: View {
     @State private var backup = BackupDocument(data: Data())
     @State private var pendingID: String?
     @State private var probeResults: [String] = []
+    @State private var entryResult: String?
     private let store = PersistentStore(root: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("PersistentData", isDirectory: true))
     var body: some View {
         NavigationStack {
@@ -59,6 +60,16 @@ struct HomeView: View {
                         Text(probeResults[index]).font(.footnote).textSelection(.enabled)
                     }
                     Text("Chỉ thử framework mẫu đã đóng gói trước. Không thực thi các IPA thật.").font(.footnote).foregroundStyle(.secondary)
+                }
+                if RuntimeProbe.deviceEntryAvailable {
+                    Section("R3 — executable mẫu iOS") {
+                        Button("Chạy R3 Device Entry") {
+                            let r = RuntimeProbe.runDeviceEntry()
+                            entryResult = "\(r.passed ? "PASS" : "FAIL") \(r.name): \(r.detail)"
+                        }
+                        if let entryResult { Text(entryResult).font(.footnote).textSelection(.enabled) }
+                        Text("Chỉ chạy executable mẫu tự viết đã được ký. Chưa chạy 3 IPA thật.").font(.footnote).foregroundStyle(.secondary)
+                    }
                 }
                 Section("Dữ liệu") {
                     Button("Xuất bản sao lưu JSON") {

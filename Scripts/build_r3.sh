@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || { echo 'macOS ARM64 + Xcode required'; exit 2; }
+stage=$(mktemp -d)
+cp Launcher/registry.json "$stage/registry-original.json"
+trap 'cp "$stage/registry-original.json" Launcher/registry.json; rm -rf "$stage"' EXIT
+cp Config/registry-B.json Launcher/registry.json
+mkdir -p build "$stage/Payload" "$stage/fixture"
+xcodebuild -project PersonalLauncher.xcodeproj -scheme PersonalLauncher -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$PWD/build/DerivedData-R3" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= MARKETING_VERSION=0.4.0 CURRENT_PROJECT_VERSION=7 build
+app="$stage/Payload/PersonalLauncher.app"
+ditto build/DerivedData-R3/Build/Products/Release-iphoneos/PersonalLauncher.app "$app"
+/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist" | grep -Fx com.personal.launcher.proof
+/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist" | grep -Fx 7
+bash Scripts/embed_probes.sh "$app" B
+f="$stage/fixture"
+xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=16.0 -O1 -Wl,-fixup_chains -Wl,-export_dynamic -Wl,-headerpad,0x1000 Research/EntryProbe/fixture.c -o "$f/PLEntryProbe-executable"
+if codesign -dv "$f/PLEntryProbe-executable" >/dev/null 2>&1; then codesign --remove-signature "$f/PLEntryProbe-executable"; fi
+python3 Research/EntryProbe/convert_fixture.py --build-dir "$f"
+python3 - "$f" "$app/Frameworks" <<'PY'
+import json, pathlib, plistlib, shutil,sys
+f, dest = map(pathlib.Path,sys.argv[1:]); m=json.loads((f/'entry-probe.json').read_text()); off=m['entry_offset']; assert isinstance(off,int) and 0<off<2**32 and off%4==0
+(f/'entry_offset.h').write_text(f'#define PL_ENTRY_OFFSET {off}ULL\n')
+for name in ['PLEntryProbe','PLEntryHarness']:
+    path=dest/(name+'.framework')
+    if name=='PLEntryProbe': shutil.copytree(f/(name+'.framework'),path)
+    else: path.mkdir()
+    (path/'Info.plist').write_bytes(plistlib.dumps({'CFBundleExecutable':name,'CFBundleIdentifier':'com.personal.launcher.proof.'+name.lower(),'CFBundleName':name,'CFBundlePackageType':'FMWK','CFBundleInfoDictionaryVersion':'6.0','CFBundleVersion':'1','CFBundleShortVersionString':'1.0','CFBundleSupportedPlatforms':['iPhoneOS'],'MinimumOSVersion':'16.0'}))
+PY
+h="$app/Frameworks/PLEntryHarness.framework/PLEntryHarness"
+xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=16.0 -dynamiclib -Os -fvisibility=hidden -I "$f" -install_name '@rpath/PLEntryHarness.framework/PLEntryHarness' Research/DeviceEntry/harness.c -o "$h"
+xcrun otool -hv "$h" "$app/Frameworks/PLEntryProbe.framework/PLEntryProbe"
+xcrun nm -gU "$h" | grep -q '_pl_r3_probe$'
+output="$PWD/build/PersonalLauncher-R3-unsigned.ipa"
+rm -f "$output"
+(cd "$stage" && zip -qry "$output" Payload)
+(cd build && shasum -a 256 "$(basename "$output")" > "$(basename "$output").sha256")
+echo 'R3 BUILD COMPLETE: device execution and Sideloadly signing NOT TESTED'

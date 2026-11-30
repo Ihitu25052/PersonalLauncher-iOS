@@ -12,6 +12,24 @@ struct ProbeResult {
 }
 
 enum RuntimeProbe {
+    #if os(iOS)
+    static var deviceEntryAvailable: Bool {
+        guard let dir = Bundle.main.privateFrameworksURL else { return false }
+        return FileManager.default.fileExists(atPath: dir.appendingPathComponent("PLEntryHarness.framework/PLEntryHarness").path)
+    }
+    static func runDeviceEntry() -> ProbeResult {
+        let name = "R3 Device Entry"
+        guard let dir = Bundle.main.privateFrameworksURL else { return ProbeResult(name: name, passed: false, detail: "Missing Frameworks directory") }
+        let harness = dir.appendingPathComponent("PLEntryHarness.framework/PLEntryHarness").path
+        let fixture = dir.appendingPathComponent("PLEntryProbe.framework/PLEntryProbe").path
+        guard let h = dlopen(harness, RTLD_NOW | RTLD_LOCAL) else { return ProbeResult(name: name, passed: false, detail: dlerror().map { String(cString: $0) } ?? "Harness load failed") }
+        defer { dlclose(h) }
+        guard let symbol = dlsym(h, "pl_r3_probe") else { return ProbeResult(name: name, passed: false, detail: "Harness function missing") }
+        let f = unsafeBitCast(symbol, to: (@convention(c) (UnsafePointer<CChar>) -> Int32).self)
+        let code = fixture.withCString { f($0) }
+        return ProbeResult(name: name, passed: code == 0, detail: code == 0 ? "Converted iOS executable: four challenges passed" : "Harness error code \(code) (see R3 documentation)")
+    }
+    #endif
     typealias Fn = @convention(c) (UInt64) -> UInt64
     typealias ABI = @convention(c) () -> UInt64
     static let tags: [String: UInt64] = ["fixture-a": 1, "fixture-b": 2, "fixture-c": 3]

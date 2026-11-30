@@ -1,0 +1,35 @@
+name: R3 device entry fixture
+run-name: R3 device entry - ${{ inputs.deployment_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      deployment_id:
+        description: Deployment tracking ID
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Regression tests
+        run: |
+          python3 -m unittest discover -s Tests -p 'test_*.py'
+          swiftc Launcher/Store.swift Tests/main.swift -o "$RUNNER_TEMP/store-test"
+          "$RUNNER_TEMP/store-test"
+          bash Scripts/test_runtime_host.sh
+      - name: Build R3 unsigned fixture IPA
+        run: bash Scripts/build_r3.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: PersonalLauncher-R3
+          path: |
+            build/PersonalLauncher-R3-unsigned.ipa
+            build/PersonalLauncher-R3-unsigned.ipa.sha256
+          if-no-files-found: error
+          retention-days: 7
