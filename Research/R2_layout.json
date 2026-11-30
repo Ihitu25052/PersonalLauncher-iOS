@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "stage": "R2-layout-only",
+  "guests": [
+    {
+      "id": "com.google.ios.youtube",
+      "name": "YouTube Plus",
+      "sha256": "06bf5aadcc0f1b20a2070babc1796a841bf129422434cbd61b3e03fdd3e6c8aa",
+      "filetype": 2,
+      "entry_offsets": [
+        6766756
+      ],
+      "entry_valid": true,
+      "encrypted": false,
+      "load_command_count": 149,
+      "load_commands_end": 15720,
+      "first_file_backed_section": 16384,
+      "verified_zero_padding": 664,
+      "reclaimable_main_dylinker_bytes": 56,
+      "example_id_command_bytes": 64,
+      "example_header_room": true,
+      "pagezero_count": 1,
+      "has_chained_fixups": true,
+      "has_id_dylib": false,
+      "has_signature": true,
+      "execution": "BLOCKED",
+      "note": "Header capacity only; no ABI, fixup, runtime, signing or security guarantee."
+    },
+    {
+      "id": "com.psychologytest.offline",
+      "name": "Translate",
+      "sha256": "9f3ee8481cbe93432f78ec62f01202960e3c423f3fcd468d6ec6ba0ff7c0b825",
+      "filetype": 2,
+      "entry_offsets": [
+        82700
+      ],
+      "entry_valid": true,
+      "encrypted": false,
+      "load_command_count": 53,
+      "load_commands_end": 5264,
+      "first_file_backed_section": 16384,
+      "verified_zero_padding": 11120,
+      "reclaimable_main_dylinker_bytes": 56,
+      "example_id_command_bytes": 64,
+      "example_header_room": true,
+      "pagezero_count": 1,
+      "has_chained_fixups": true,
+      "has_id_dylib": false,
+      "has_signature": false,
+      "execution": "BLOCKED",
+      "note": "Header capacity only; no ABI, fixup, runtime, signing or security guarantee."
+    },
+    {
+      "id": "local.master.tethercam",
+      "name": "TetherCam",
+      "sha256": "340214589becdebf7c06ece3dac437344369f6b694b6e919c368f99cef3f391c",
+      "filetype": 2,
+      "entry_offsets": [
+        247020
+      ],
+      "entry_valid": true,
+      "encrypted": false,
+      "load_command_count": 51,
+      "load_commands_end": 5864,
+      "first_file_backed_section": 16384,
+      "verified_zero_padding": 10520,
+      "reclaimable_main_dylinker_bytes": 56,
+      "example_id_command_bytes": 64,
+      "example_header_room": true,
+      "pagezero_count": 1,
+      "has_chained_fixups": true,
+      "has_id_dylib": false,
+      "has_signature": false,
+      "execution": "BLOCKED",
+      "note": "Header capacity only; no ABI, fixup, runtime, signing or security guarantee."
+    }
+  ],
+  "execution": "BLOCKED"
+}

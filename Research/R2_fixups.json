@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "stage": "R2-fixups-starts-read-only",
+  "execution": "BLOCKED",
+  "guests": [
+    {
+      "id": "com.google.ios.youtube",
+      "name": "YouTube Plus",
+      "sha256": "06bf5aadcc0f1b20a2070babc1796a841bf129422434cbd61b3e03fdd3e6c8aa",
+      "fixup_size": 335120,
+      "version": 0,
+      "starts_segment_count": 5,
+      "mach_segment_count": 5,
+      "imports_count": 7903,
+      "imports_format": 1,
+      "symbols_format": 0,
+      "segments_with_starts": [
+        {
+          "index": 2,
+          "segment": "__DATA_CONST",
+          "segment_offset": 171147264,
+          "page_size": 16384,
+          "page_count": 465,
+          "pointer_format": 6,
+          "multi_start_pages": 0
+        },
+        {
+          "index": 3,
+          "segment": "__DATA",
+          "segment_offset": 178765824,
+          "page_size": 16384,
+          "page_count": 1290,
+          "pointer_format": 6,
+          "multi_start_pages": 0
+        }
+      ],
+      "pagezero_has_starts": false,
+      "scope": "starts table only; individual pointer chains and import ordinals not validated"
+    },
+    {
+      "id": "com.psychologytest.offline",
+      "name": "Translate",
+      "sha256": "9f3ee8481cbe93432f78ec62f01202960e3c423f3fcd468d6ec6ba0ff7c0b825",
+      "fixup_size": 23400,
+      "version": 0,
+      "starts_segment_count": 5,
+      "mach_segment_count": 5,
+      "imports_count": 512,
+      "imports_format": 1,
+      "symbols_format": 0,
+      "segments_with_starts": [
+        {
+          "index": 2,
+          "segment": "__DATA_CONST",
+          "segment_offset": 196608,
+          "page_size": 16384,
+          "page_count": 1,
+          "pointer_format": 6,
+          "multi_start_pages": 0
+        },
+        {
+          "index": 3,
+          "segment": "__DATA",
+          "segment_offset": 212992,
+          "page_size": 16384,
+          "page_count": 1,
+          "pointer_format": 6,
+          "multi_start_pages": 0
+        }
+      ],
+      "pagezero_has_starts": false,
+      "scope": "starts table only; individual pointer chains and import ordinals not validated"
+    },
+    {
+      "id": "local.master.tethercam",
+      "name": "TetherCam",
+      "sha256": "340214589becdebf7c06ece3dac437344369f6b694b6e919c368f99cef3f391c",
+      "fixup_size": 43696,
+      "version": 0,
+      "starts_segment_count": 5,
+      "mach_segment_count": 5,
+      "imports_count": 911,
+      "imports_format": 1,
+      "symbols_format": 0,
+      "segments_with_starts": [
+        {
+          "index": 2,
+          "segment": "__DATA_CONST",
+          "segment_offset": 458752,
+          "page_size": 16384,
+          "page_count": 2,
+          "pointer_format": 6,
+          "multi_start_pages": 0
+        },
+        {
+          "index": 3,
+          "segment": "__DATA",
+          "segment_offset": 491520,
+          "page_size": 16384,
+          "page_count": 1,
+          "pointer_format": 6,
+          "multi_start_pages": 0
+        }
+      ],
+      "pagezero_has_starts": false,
+      "scope": "starts table only; individual pointer chains and import ordinals not validated"
+    }
+  ]
+}

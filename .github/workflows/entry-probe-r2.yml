@@ -1,0 +1,29 @@
+name: R2 executable entry probe (no IPA deploy)
+run-name: R2 entry probe - ${{ inputs.deployment_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      deployment_id:
+        description: Tracking ID
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  entry-probe:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Record environment
+        run: uname -a; xcodebuild -version; python3 --version
+      - name: Regression tests
+        run: |
+          python3 -m unittest discover -s Tests -p 'test_*.py'
+          swiftc Launcher/Store.swift Tests/main.swift -o "$RUNNER_TEMP/store-test"
+          "$RUNNER_TEMP/store-test"
+          bash Scripts/test_runtime_host.sh
+      - name: Test self-authored executable conversion and entry call
+        run: bash Research/EntryProbe/run_apple.sh

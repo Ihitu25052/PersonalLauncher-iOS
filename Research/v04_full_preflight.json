@@ -1,0 +1,2932 @@
+{
+  "schema": 1,
+  "stage": "v0.4-read-only-runtime-preflight",
+  "launcher_bundle_id": "com.personal.launcher.proof",
+  "static_intake": "PASS",
+  "runtime": "BLOCKED",
+  "guests": [
+    {
+      "id": "com.google.ios.youtube",
+      "name": "YouTube Plus",
+      "file": "YTPlusM_21.18.4_5.2.1.updated.ipa",
+      "sha256": "06bf5aadcc0f1b20a2070babc1796a841bf129422434cbd61b3e03fdd3e6c8aa",
+      "archive_crc": "PASS",
+      "entries": 12028,
+      "uncompressed_bytes": 311478105,
+      "minimum_ios": "16.0",
+      "main_executable": "Payload/YouTube.app/YouTube",
+      "main_entry_valid": true,
+      "main_type": 2,
+      "main_encrypted": false,
+      "main_platforms": [
+        {
+          "platform": 2,
+          "minimum": "16.0.0",
+          "sdk": "26.2.0"
+        }
+      ],
+      "permissions": [
+        "NSAppleMusicUsageDescription",
+        "NSBluetoothPeripheralUsageDescription",
+        "NSCameraUsageDescription",
+        "NSContactsUsageDescription",
+        "NSLocalNetworkUsageDescription",
+        "NSLocationWhenInUseUsageDescription",
+        "NSMicrophoneUsageDescription",
+        "NSPhotoLibraryUsageDescription",
+        "NSUserTrackingUsageDescription"
+      ],
+      "extension_ids": [
+        "com.google.ios.youtube.OpenYouTube.Extension"
+      ],
+      "code_inventory": [
+        {
+          "format": "Mach-O64",
+          "cpu": "0x100000c",
+          "cpu_subtype": "0x0",
+          "filetype": 2,
+          "flags": "0x4210085",
+          "entry_offsets": [
+            30536
+          ],
+          "entry_in_executable_segment": true,
+          "platforms": [
+            {
+              "platform": 2,
+              "minimum": "15.0.0",
+              "sdk": "16.4.0"
+            }
+          ],
+          "encrypted": false,
+          "signature_ranges": [
+            [
+              70352,
+              19808
+            ]
+          ],
+          "rpaths": [
+            "@executable_path/Frameworks",
+            "@executable_path/../../Frameworks"
+          ],
+          "links": [
+            {
+              "path": "/System/Library/Frameworks/SafariServices.framework/SafariServices",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Foundation.framework/Foundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libobjc.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libSystem.B.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libc++.1.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCore.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreFoundation.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreImage.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftDarwin.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftDataDetection.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftDispatch.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftFileProvider.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftMetal.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftObjectiveC.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftQuartzCore.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftUIKit.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftos.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreGraphics.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftFoundation.dylib",
+              "kind": "required",
+              "classification": "system"
+            }
+          ],
+          "segments": [
+            {
+              "name": "__PAGEZERO",
+              "vmaddr": 0,
+              "vmsize": 4294967296,
+              "fileoff": 0,
+              "filesize": 0,
+              "initial_protection": 0
+            },
+            {
+              "name": "__TEXT",
+              "vmaddr": 4294967296,
+              "vmsize": 32768,
+              "fileoff": 0,
+              "filesize": 32768,
+              "initial_protection": 5
+            },
+            {
+              "name": "__DATA_CONST",
+              "vmaddr": 4295000064,
+              "vmsize": 16384,
+              "fileoff": 32768,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__DATA",
+              "vmaddr": 4295016448,
+              "vmsize": 16384,
+              "fileoff": 49152,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__LINKEDIT",
+              "vmaddr": 4295032832,
+              "vmsize": 32768,
+              "fileoff": 65536,
+              "filesize": 24624,
+              "initial_protection": 1
+            }
+          ],
+          "path": "Payload/YouTube.app/PlugIns/OpenYoutubeSafariExtension.appex/OpenYouTubeSafariExtension",
+          "size": 90160,
+          "entitlement_keys": [
+            "application-identifier",
+            "com.apple.developer.team-identifier",
+            "get-task-allow"
+          ]
+        },
+        {
+          "format": "Mach-O64",
+          "cpu": "0x100000c",
+          "cpu_subtype": "0x0",
+          "filetype": 2,
+          "flags": "0xa10085",
+          "entry_offsets": [
+            6766756
+          ],
+          "entry_in_executable_segment": true,
+          "platforms": [
+            {
+              "platform": 2,
+              "minimum": "16.0.0",
+              "sdk": "26.2.0"
+            }
+          ],
+          "encrypted": false,
+          "signature_ranges": [
+            [
+              201770496,
+              1579568
+            ]
+          ],
+          "rpaths": [
+            "/usr/lib/swift",
+            "@executable_path/Frameworks",
+            "/private/var/select/developer_dir/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-6.2/iphoneos",
+            "/var/db/xcode_select_link/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-6.2/iphoneos"
+          ],
+          "links": [
+            {
+              "path": "@rpath/widevine_cdm_secured_ios.framework/widevine_cdm_secured_ios",
+              "kind": "required",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "/usr/lib/libc++.1.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libresolv.9.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CFNetwork.framework/CFNetwork",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Security.framework/Security",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/MetricKit.framework/MetricKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/IntentsUI.framework/IntentsUI",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreSpotlight.framework/CoreSpotlight",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/DeclaredAgeRange.framework/DeclaredAgeRange",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Combine.framework/Combine",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/GroupActivities.framework/GroupActivities",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/AddressBook.framework/AddressBook",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Accessibility.framework/Accessibility",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreServices.framework/CoreServices",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libxml2.2.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libsqlite3.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libz.1.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libSystem.B.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Foundation.framework/Foundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreVideo.framework/CoreVideo",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/MetalKit.framework/MetalKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libbsm.0.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreML.framework/CoreML",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/AppIntents.framework/AppIntents",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libcompression.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CallKit.framework/CallKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/AVRouting.framework/AVRouting",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/StoreKit.framework/StoreKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/MessageUI.framework/MessageUI",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/AppTrackingTransparency.framework/AppTrackingTransparency",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/OpenGLES.framework/OpenGLES",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/AVFoundation.framework/AVFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreMedia.framework/CoreMedia",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/GLKit.framework/GLKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/QuartzCore.framework/QuartzCore",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/IOSurface.framework/IOSurface",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreHaptics.framework/CoreHaptics",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/NaturalLanguage.framework/NaturalLanguage",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreMotion.framework/CoreMotion",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Accelerate.framework/Accelerate",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/DeviceCheck.framework/DeviceCheck",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/BackgroundTasks.framework/BackgroundTasks",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/AuthenticationServices.framework/AuthenticationServices",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Contacts.framework/Contacts",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/PhotosUI.framework/PhotosUI",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/MediaAccessibility.framework/MediaAccessibility",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/MetalPerformanceShaders.framework/MetalPerformanceShaders",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/SafariServices.framework/SafariServices",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/UserNotifications.framework/UserNotifications",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/AVKit.framework/AVKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Network.framework/Network",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/MediaPlayer.framework/MediaPlayer",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/AudioToolbox.framework/AudioToolbox",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Metal.framework/Metal",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/OSLog.framework/OSLog",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreAudio.framework/CoreAudio",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/LocalAuthentication.framework/LocalAuthentication",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/AdSupport.framework/AdSupport",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreData.framework/CoreData",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreTelephony.framework/CoreTelephony",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreLocation.framework/CoreLocation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/SystemConfiguration.framework/SystemConfiguration",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/UniformTypeIdentifiers.framework/UniformTypeIdentifiers",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/WebKit.framework/WebKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreImage.framework/CoreImage",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/ImageIO.framework/ImageIO",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/MobileCoreServices.framework/MobileCoreServices",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreText.framework/CoreText",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/VideoToolbox.framework/VideoToolbox",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CloudKit.framework/CloudKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/AVFAudio.framework/AVFAudio",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Photos.framework/Photos",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/WidgetKit.framework/WidgetKit",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Intents.framework/Intents",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/UIKit.framework/UIKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libobjc.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/_AppIntents_SwiftUI.framework/_AppIntents_SwiftUI",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftAVFoundation.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftAccelerate.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCompression.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCore.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreAudio.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreFoundation.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreImage.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreLocation.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreMIDI.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreMedia.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftDarwin.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftDispatch.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftGLKit.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftIntents.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftMetal.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftMetalKit.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftModelIO.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftOSLog.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftObjectiveC.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftQuartzCore.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftSpatial.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftSynchronization.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftXPC.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswift_Concurrency.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswift_StringProcessing.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftos.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftsimd.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreGraphics.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftNetwork.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftUIKit.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "@rpath/YTLite.dylib",
+              "kind": "weak",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "@rpath/DontEatMyContent.dylib",
+              "kind": "weak",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "@rpath/Gonerino.dylib",
+              "kind": "weak",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "@rpath/YouTubeDislikesReturn.dylib",
+              "kind": "weak",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "@rpath/YouGroupSettings.dylib",
+              "kind": "weak",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "@rpath/YouPiP.dylib",
+              "kind": "weak",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "@rpath/YouSpeed.dylib",
+              "kind": "weak",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "@rpath/YouQuality.dylib",
+              "kind": "weak",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "@rpath/YTABConfig.dylib",
+              "kind": "weak",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "@rpath/LowContrastMode.dylib",
+              "kind": "weak",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "@rpath/YTUHD.dylib",
+              "kind": "weak",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "@rpath/YTVideoOverlay.dylib",
+              "kind": "weak",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "@rpath/YTweaks.dylib",
+              "kind": "weak",
+              "classification": "bundled-name-candidate"
+            }
+          ],
+          "segments": [
+            {
+              "name": "__PAGEZERO",
+              "vmaddr": 0,
+              "vmsize": 4294967296,
+              "fileoff": 0,
+              "filesize": 0,
+              "initial_protection": 0
+            },
+            {
+              "name": "__TEXT",
+              "vmaddr": 4294967296,
+              "vmsize": 171147264,
+              "fileoff": 0,
+              "filesize": 171147264,
+              "initial_protection": 5
+            },
+            {
+              "name": "__DATA_CONST",
+              "vmaddr": 4466114560,
+              "vmsize": 7618560,
+              "fileoff": 171147264,
+              "filesize": 7618560,
+              "initial_protection": 3
+            },
+            {
+              "name": "__DATA",
+              "vmaddr": 4473733120,
+              "vmsize": 23445504,
+              "fileoff": 178765824,
+              "filesize": 21135360,
+              "initial_protection": 3
+            },
+            {
+              "name": "__LINKEDIT",
+              "vmaddr": 4497178624,
+              "vmsize": 3457024,
+              "fileoff": 199901184,
+              "filesize": 3448880,
+              "initial_protection": 1
+            }
+          ],
+          "path": "Payload/YouTube.app/YouTube",
+          "size": 203350064,
+          "entitlement_keys": [
+            "application-identifier",
+            "aps-environment",
+            "com.apple.developer.associated-domains",
+            "com.apple.developer.coremedia.allow-alternate-video-decoder-selection",
+            "com.apple.developer.declared-age-range",
+            "com.apple.developer.device-information.user-assigned-device-name",
+            "com.apple.developer.group-session",
+            "com.apple.developer.networking.multicast",
+            "com.apple.developer.networking.wifi-info",
+            "com.apple.developer.siri",
+            "com.apple.developer.storekit.request-data",
+            "com.apple.developer.usernotifications.communication",
+            "com.apple.developer.usernotifications.time-sensitive",
+            "com.apple.security.application-groups",
+            "keychain-access-groups"
+          ]
+        },
+        {
+          "format": "Mach-O64",
+          "cpu": "0x100000c",
+          "cpu_subtype": "0x0",
+          "filetype": 6,
+          "flags": "0x100085",
+          "entry_offsets": [],
+          "entry_in_executable_segment": false,
+          "platforms": [],
+          "encrypted": false,
+          "signature_ranges": [
+            [
+              68832,
+              1440
+            ]
+          ],
+          "rpaths": [],
+          "links": [
+            {
+              "path": "/usr/lib/libobjc.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Foundation.framework/Foundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libSystem.B.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "@rpath/CydiaSubstrate.framework/CydiaSubstrate",
+              "kind": "required",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "/System/Library/Frameworks/UIKit.framework/UIKit",
+              "kind": "required",
+              "classification": "system"
+            }
+          ],
+          "segments": [
+            {
+              "name": "__TEXT",
+              "vmaddr": 0,
+              "vmsize": 49152,
+              "fileoff": 0,
+              "filesize": 49152,
+              "initial_protection": 5
+            },
+            {
+              "name": "__DATA",
+              "vmaddr": 49152,
+              "vmsize": 16384,
+              "fileoff": 49152,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__LINKEDIT",
+              "vmaddr": 65536,
+              "vmsize": 16384,
+              "fileoff": 65536,
+              "filesize": 4736,
+              "initial_protection": 1
+            }
+          ],
+          "path": "Payload/YouTube.app/Frameworks/YouSpeed.dylib",
+          "size": 70272,
+          "entitlement_keys": []
+        },
+        {
+          "format": "Mach-O64",
+          "cpu": "0x100000c",
+          "cpu_subtype": "0x0",
+          "filetype": 6,
+          "flags": "0x100085",
+          "entry_offsets": [],
+          "entry_in_executable_segment": false,
+          "platforms": [],
+          "encrypted": false,
+          "signature_ranges": [
+            [
+              88032,
+              1680
+            ]
+          ],
+          "rpaths": [],
+          "links": [
+            {
+              "path": "/usr/lib/libobjc.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Foundation.framework/Foundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/AVFoundation.framework/AVFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/AVKit.framework/AVKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/UIKit.framework/UIKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libSystem.B.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "@rpath/CydiaSubstrate.framework/CydiaSubstrate",
+              "kind": "required",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+              "kind": "required",
+              "classification": "system"
+            }
+          ],
+          "segments": [
+            {
+              "name": "__TEXT",
+              "vmaddr": 0,
+              "vmsize": 65536,
+              "fileoff": 0,
+              "filesize": 65536,
+              "initial_protection": 5
+            },
+            {
+              "name": "__DATA",
+              "vmaddr": 65536,
+              "vmsize": 16384,
+              "fileoff": 65536,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__LINKEDIT",
+              "vmaddr": 81920,
+              "vmsize": 16384,
+              "fileoff": 81920,
+              "filesize": 7792,
+              "initial_protection": 1
+            }
+          ],
+          "path": "Payload/YouTube.app/Frameworks/YouPiP.dylib",
+          "size": 89712,
+          "entitlement_keys": []
+        },
+        {
+          "format": "Mach-O64",
+          "cpu": "0x100000c",
+          "cpu_subtype": "0x0",
+          "filetype": 6,
+          "flags": "0x900085",
+          "entry_offsets": [],
+          "entry_in_executable_segment": false,
+          "platforms": [
+            {
+              "platform": 2,
+              "minimum": "14.0.0",
+              "sdk": "16.4.0"
+            }
+          ],
+          "encrypted": false,
+          "signature_ranges": [
+            [
+              19630512,
+              249712
+            ]
+          ],
+          "rpaths": [],
+          "links": [
+            {
+              "path": "/usr/lib/libobjc.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Foundation.framework/Foundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/UIKit.framework/UIKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreServices.framework/CoreServices",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/SystemConfiguration.framework/SystemConfiguration",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Security.framework/Security",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/AVFoundation.framework/AVFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/AVKit.framework/AVKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Photos.framework/Photos",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/AudioToolbox.framework/AudioToolbox",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/VideoToolbox.framework/VideoToolbox",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreMedia.framework/CoreMedia",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreVideo.framework/CoreVideo",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/QuartzCore.framework/QuartzCore",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libbz2.1.0.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libc++.1.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libiconv.2.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libz.1.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/MediaPlayer.framework/MediaPlayer",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libSystem.B.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "@rpath/CydiaSubstrate.framework/CydiaSubstrate",
+              "kind": "required",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "/System/Library/Frameworks/AuthenticationServices.framework/AuthenticationServices",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/PhotosUI.framework/PhotosUI",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/UniformTypeIdentifiers.framework/UniformTypeIdentifiers",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/WebKit.framework/WebKit",
+              "kind": "required",
+              "classification": "system"
+            }
+          ],
+          "segments": [
+            {
+              "name": "__TEXT",
+              "vmaddr": 0,
+              "vmsize": 17170432,
+              "fileoff": 0,
+              "filesize": 17170432,
+              "initial_protection": 5
+            },
+            {
+              "name": "__DATA_CONST",
+              "vmaddr": 17170432,
+              "vmsize": 917504,
+              "fileoff": 17170432,
+              "filesize": 917504,
+              "initial_protection": 3
+            },
+            {
+              "name": "__DATA",
+              "vmaddr": 18087936,
+              "vmsize": 11501568,
+              "fileoff": 18087936,
+              "filesize": 933888,
+              "initial_protection": 3
+            },
+            {
+              "name": "__LINKEDIT",
+              "vmaddr": 29589504,
+              "vmsize": 868352,
+              "fileoff": 19021824,
+              "filesize": 858400,
+              "initial_protection": 1
+            }
+          ],
+          "path": "Payload/YouTube.app/Frameworks/YTLite.dylib",
+          "size": 19880224,
+          "entitlement_keys": []
+        },
+        {
+          "format": "Mach-O64",
+          "cpu": "0x100000c",
+          "cpu_subtype": "0x0",
+          "filetype": 6,
+          "flags": "0x100085",
+          "entry_offsets": [],
+          "entry_in_executable_segment": false,
+          "platforms": [
+            {
+              "platform": 2,
+              "minimum": "14.0.0",
+              "sdk": "18.5.0"
+            }
+          ],
+          "encrypted": false,
+          "signature_ranges": [
+            [
+              67872,
+              1456
+            ]
+          ],
+          "rpaths": [],
+          "links": [
+            {
+              "path": "/usr/lib/libobjc.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Foundation.framework/Foundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libSystem.B.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "@rpath/CydiaSubstrate.framework/CydiaSubstrate",
+              "kind": "required",
+              "classification": "bundled-name-candidate"
+            }
+          ],
+          "segments": [
+            {
+              "name": "__TEXT",
+              "vmaddr": 0,
+              "vmsize": 32768,
+              "fileoff": 0,
+              "filesize": 32768,
+              "initial_protection": 5
+            },
+            {
+              "name": "__DATA_CONST",
+              "vmaddr": 32768,
+              "vmsize": 16384,
+              "fileoff": 32768,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__DATA",
+              "vmaddr": 49152,
+              "vmsize": 16384,
+              "fileoff": 49152,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__LINKEDIT",
+              "vmaddr": 65536,
+              "vmsize": 16384,
+              "fileoff": 65536,
+              "filesize": 3792,
+              "initial_protection": 1
+            }
+          ],
+          "path": "Payload/YouTube.app/Frameworks/YouGroupSettings.dylib",
+          "size": 69328,
+          "entitlement_keys": []
+        },
+        {
+          "format": "Mach-O64",
+          "cpu": "0x100000c",
+          "cpu_subtype": "0x0",
+          "filetype": 6,
+          "flags": "0x100085",
+          "entry_offsets": [],
+          "entry_in_executable_segment": false,
+          "platforms": [
+            {
+              "platform": 2,
+              "minimum": "14.0.0",
+              "sdk": "18.5.0"
+            }
+          ],
+          "encrypted": false,
+          "signature_ranges": [
+            [
+              85040,
+              1664
+            ]
+          ],
+          "rpaths": [],
+          "links": [
+            {
+              "path": "/usr/lib/libobjc.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Foundation.framework/Foundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/UIKit.framework/UIKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libSystem.B.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "@rpath/CydiaSubstrate.framework/CydiaSubstrate",
+              "kind": "required",
+              "classification": "bundled-name-candidate"
+            }
+          ],
+          "segments": [
+            {
+              "name": "__TEXT",
+              "vmaddr": 0,
+              "vmsize": 49152,
+              "fileoff": 0,
+              "filesize": 49152,
+              "initial_protection": 5
+            },
+            {
+              "name": "__DATA_CONST",
+              "vmaddr": 49152,
+              "vmsize": 16384,
+              "fileoff": 49152,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__DATA",
+              "vmaddr": 65536,
+              "vmsize": 16384,
+              "fileoff": 65536,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__LINKEDIT",
+              "vmaddr": 81920,
+              "vmsize": 16384,
+              "fileoff": 81920,
+              "filesize": 4784,
+              "initial_protection": 1
+            }
+          ],
+          "path": "Payload/YouTube.app/Frameworks/DontEatMyContent.dylib",
+          "size": 86704,
+          "entitlement_keys": []
+        },
+        {
+          "format": "Mach-O64",
+          "cpu": "0x100000c",
+          "cpu_subtype": "0x0",
+          "filetype": 6,
+          "flags": "0x110085",
+          "entry_offsets": [],
+          "entry_in_executable_segment": false,
+          "platforms": [],
+          "encrypted": false,
+          "signature_ranges": [
+            [
+              374672,
+              5296
+            ]
+          ],
+          "rpaths": [
+            "/usr/lib/swift"
+          ],
+          "links": [
+            {
+              "path": "/System/Library/Frameworks/Foundation.framework/Foundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libobjc.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libSystem.B.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libc++.1.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "@rpath/libswiftCore.dylib",
+              "kind": "required",
+              "classification": "unresolved"
+            },
+            {
+              "path": "@rpath/libswiftCoreFoundation.dylib",
+              "kind": "weak",
+              "classification": "unresolved"
+            },
+            {
+              "path": "@rpath/libswiftDarwin.dylib",
+              "kind": "weak",
+              "classification": "unresolved"
+            },
+            {
+              "path": "@rpath/libswiftDispatch.dylib",
+              "kind": "required",
+              "classification": "unresolved"
+            },
+            {
+              "path": "@rpath/libswiftObjectiveC.dylib",
+              "kind": "weak",
+              "classification": "unresolved"
+            },
+            {
+              "path": "@rpath/libswiftos.dylib",
+              "kind": "weak",
+              "classification": "unresolved"
+            },
+            {
+              "path": "@rpath/libswiftFoundation.dylib",
+              "kind": "required",
+              "classification": "unresolved"
+            }
+          ],
+          "segments": [
+            {
+              "name": "__TEXT",
+              "vmaddr": 0,
+              "vmsize": 163840,
+              "fileoff": 0,
+              "filesize": 163840,
+              "initial_protection": 5
+            },
+            {
+              "name": "__DATA",
+              "vmaddr": 163840,
+              "vmsize": 32768,
+              "fileoff": 163840,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__LINKEDIT",
+              "vmaddr": 196608,
+              "vmsize": 229376,
+              "fileoff": 180224,
+              "filesize": 199744,
+              "initial_protection": 1
+            }
+          ],
+          "path": "Payload/YouTube.app/Frameworks/CydiaSubstrate.framework/CydiaSubstrate",
+          "size": 379968,
+          "entitlement_keys": []
+        },
+        {
+          "format": "Mach-O64",
+          "cpu": "0x100000c",
+          "cpu_subtype": "0x0",
+          "filetype": 6,
+          "flags": "0x110085",
+          "entry_offsets": [],
+          "entry_in_executable_segment": false,
+          "platforms": [],
+          "encrypted": false,
+          "signature_ranges": [
+            [
+              3495360,
+              107440
+            ]
+          ],
+          "rpaths": [
+            "@executable_path/Frameworks"
+          ],
+          "links": [
+            {
+              "path": "/System/Library/Frameworks/AVFoundation.framework/AVFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreMedia.framework/CoreMedia",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Foundation.framework/Foundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/MediaPlayer.framework/MediaPlayer",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Security.framework/Security",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/UIKit.framework/UIKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libcompression.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libobjc.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libc++.1.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libSystem.B.dylib",
+              "kind": "required",
+              "classification": "system"
+            }
+          ],
+          "segments": [
+            {
+              "name": "__TEXT",
+              "vmaddr": 0,
+              "vmsize": 1245184,
+              "fileoff": 0,
+              "filesize": 1245184,
+              "initial_protection": 5
+            },
+            {
+              "name": "__DATA",
+              "vmaddr": 1245184,
+              "vmsize": 2146304,
+              "fileoff": 1245184,
+              "filesize": 2113536,
+              "initial_protection": 3
+            },
+            {
+              "name": "__ETC",
+              "vmaddr": 3391488,
+              "vmsize": 114688,
+              "fileoff": 3358720,
+              "filesize": 114688,
+              "initial_protection": 3
+            },
+            {
+              "name": "__LINKEDIT",
+              "vmaddr": 3506176,
+              "vmsize": 131072,
+              "fileoff": 3473408,
+              "filesize": 129392,
+              "initial_protection": 1
+            }
+          ],
+          "path": "Payload/YouTube.app/Frameworks/widevine_cdm_secured_ios.framework/widevine_cdm_secured_ios",
+          "size": 3602800,
+          "entitlement_keys": []
+        },
+        {
+          "format": "Mach-O64",
+          "cpu": "0x100000c",
+          "cpu_subtype": "0x0",
+          "filetype": 6,
+          "flags": "0x100085",
+          "entry_offsets": [],
+          "entry_in_executable_segment": false,
+          "platforms": [],
+          "encrypted": false,
+          "signature_ranges": [
+            [
+              86544,
+              1680
+            ]
+          ],
+          "rpaths": [],
+          "links": [
+            {
+              "path": "/usr/lib/libobjc.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Foundation.framework/Foundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libc++.1.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libSystem.B.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "@rpath/CydiaSubstrate.framework/CydiaSubstrate",
+              "kind": "required",
+              "classification": "bundled-name-candidate"
+            }
+          ],
+          "segments": [
+            {
+              "name": "__TEXT",
+              "vmaddr": 0,
+              "vmsize": 65536,
+              "fileoff": 0,
+              "filesize": 65536,
+              "initial_protection": 5
+            },
+            {
+              "name": "__DATA",
+              "vmaddr": 65536,
+              "vmsize": 16384,
+              "fileoff": 65536,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__LINKEDIT",
+              "vmaddr": 81920,
+              "vmsize": 16384,
+              "fileoff": 81920,
+              "filesize": 6304,
+              "initial_protection": 1
+            }
+          ],
+          "path": "Payload/YouTube.app/Frameworks/YTUHD.dylib",
+          "size": 88224,
+          "entitlement_keys": []
+        },
+        {
+          "format": "Mach-O64",
+          "cpu": "0x100000c",
+          "cpu_subtype": "0x0",
+          "filetype": 6,
+          "flags": "0x100085",
+          "entry_offsets": [],
+          "entry_in_executable_segment": false,
+          "platforms": [],
+          "encrypted": false,
+          "signature_ranges": [
+            [
+              88256,
+              1696
+            ]
+          ],
+          "rpaths": [],
+          "links": [
+            {
+              "path": "/usr/lib/libobjc.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Foundation.framework/Foundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/UIKit.framework/UIKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libSystem.B.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "@rpath/CydiaSubstrate.framework/CydiaSubstrate",
+              "kind": "required",
+              "classification": "bundled-name-candidate"
+            }
+          ],
+          "segments": [
+            {
+              "name": "__TEXT",
+              "vmaddr": 0,
+              "vmsize": 65536,
+              "fileoff": 0,
+              "filesize": 65536,
+              "initial_protection": 5
+            },
+            {
+              "name": "__DATA",
+              "vmaddr": 65536,
+              "vmsize": 16384,
+              "fileoff": 65536,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__LINKEDIT",
+              "vmaddr": 81920,
+              "vmsize": 16384,
+              "fileoff": 81920,
+              "filesize": 8032,
+              "initial_protection": 1
+            }
+          ],
+          "path": "Payload/YouTube.app/Frameworks/YTABConfig.dylib",
+          "size": 89952,
+          "entitlement_keys": []
+        },
+        {
+          "format": "Mach-O64",
+          "cpu": "0x100000c",
+          "cpu_subtype": "0x0",
+          "filetype": 6,
+          "flags": "0x100085",
+          "entry_offsets": [],
+          "entry_in_executable_segment": false,
+          "platforms": [],
+          "encrypted": false,
+          "signature_ranges": [
+            [
+              69392,
+              1456
+            ]
+          ],
+          "rpaths": [],
+          "links": [
+            {
+              "path": "/usr/lib/libobjc.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Foundation.framework/Foundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/UIKit.framework/UIKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libSystem.B.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "@rpath/CydiaSubstrate.framework/CydiaSubstrate",
+              "kind": "required",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+              "kind": "required",
+              "classification": "system"
+            }
+          ],
+          "segments": [
+            {
+              "name": "__TEXT",
+              "vmaddr": 0,
+              "vmsize": 49152,
+              "fileoff": 0,
+              "filesize": 49152,
+              "initial_protection": 5
+            },
+            {
+              "name": "__DATA",
+              "vmaddr": 49152,
+              "vmsize": 16384,
+              "fileoff": 49152,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__LINKEDIT",
+              "vmaddr": 65536,
+              "vmsize": 16384,
+              "fileoff": 65536,
+              "filesize": 5312,
+              "initial_protection": 1
+            }
+          ],
+          "path": "Payload/YouTube.app/Frameworks/YTVideoOverlay.dylib",
+          "size": 70848,
+          "entitlement_keys": []
+        },
+        {
+          "format": "fat",
+          "review_required": true,
+          "path": "Payload/YouTube.app/Frameworks/LowContrastMode.dylib",
+          "size": 201232,
+          "entitlement_keys": []
+        },
+        {
+          "format": "Mach-O64",
+          "cpu": "0x100000c",
+          "cpu_subtype": "0x0",
+          "filetype": 6,
+          "flags": "0x100085",
+          "entry_offsets": [],
+          "entry_in_executable_segment": false,
+          "platforms": [],
+          "encrypted": false,
+          "signature_ranges": [
+            [
+              88720,
+              1680
+            ]
+          ],
+          "rpaths": [],
+          "links": [
+            {
+              "path": "/usr/lib/libobjc.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Foundation.framework/Foundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/UIKit.framework/UIKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libSystem.B.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "@rpath/CydiaSubstrate.framework/CydiaSubstrate",
+              "kind": "required",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+              "kind": "required",
+              "classification": "system"
+            }
+          ],
+          "segments": [
+            {
+              "name": "__TEXT",
+              "vmaddr": 0,
+              "vmsize": 65536,
+              "fileoff": 0,
+              "filesize": 65536,
+              "initial_protection": 5
+            },
+            {
+              "name": "__DATA",
+              "vmaddr": 65536,
+              "vmsize": 16384,
+              "fileoff": 65536,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__LINKEDIT",
+              "vmaddr": 81920,
+              "vmsize": 16384,
+              "fileoff": 81920,
+              "filesize": 8480,
+              "initial_protection": 1
+            }
+          ],
+          "path": "Payload/YouTube.app/Frameworks/YTweaks.dylib",
+          "size": 90400,
+          "entitlement_keys": []
+        },
+        {
+          "format": "Mach-O64",
+          "cpu": "0x100000c",
+          "cpu_subtype": "0x0",
+          "filetype": 6,
+          "flags": "0x100085",
+          "entry_offsets": [],
+          "entry_in_executable_segment": false,
+          "platforms": [
+            {
+              "platform": 2,
+              "minimum": "14.0.0",
+              "sdk": "18.5.0"
+            }
+          ],
+          "encrypted": false,
+          "signature_ranges": [
+            [
+              122144,
+              2112
+            ]
+          ],
+          "rpaths": [
+            "/var/jb/Library/Frameworks",
+            "/var/jb/usr/lib",
+            "@loader_path/.jbroot/Library/Frameworks",
+            "@loader_path/.jbroot/usr/lib"
+          ],
+          "links": [
+            {
+              "path": "/usr/lib/libobjc.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Foundation.framework/Foundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/UIKit.framework/UIKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/UniformTypeIdentifiers.framework/UniformTypeIdentifiers",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/MobileCoreServices.framework/MobileCoreServices",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libSystem.B.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "@rpath/CydiaSubstrate.framework/CydiaSubstrate",
+              "kind": "required",
+              "classification": "bundled-name-candidate"
+            }
+          ],
+          "segments": [
+            {
+              "name": "__TEXT",
+              "vmaddr": 0,
+              "vmsize": 81920,
+              "fileoff": 0,
+              "filesize": 81920,
+              "initial_protection": 5
+            },
+            {
+              "name": "__DATA_CONST",
+              "vmaddr": 81920,
+              "vmsize": 16384,
+              "fileoff": 81920,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__DATA",
+              "vmaddr": 98304,
+              "vmsize": 16384,
+              "fileoff": 98304,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__LINKEDIT",
+              "vmaddr": 114688,
+              "vmsize": 16384,
+              "fileoff": 114688,
+              "filesize": 9568,
+              "initial_protection": 1
+            }
+          ],
+          "path": "Payload/YouTube.app/Frameworks/Gonerino.dylib",
+          "size": 124256,
+          "entitlement_keys": []
+        },
+        {
+          "format": "Mach-O64",
+          "cpu": "0x100000c",
+          "cpu_subtype": "0x0",
+          "filetype": 6,
+          "flags": "0x100085",
+          "entry_offsets": [],
+          "entry_in_executable_segment": false,
+          "platforms": [],
+          "encrypted": false,
+          "signature_ranges": [
+            [
+              89008,
+              1728
+            ]
+          ],
+          "rpaths": [],
+          "links": [
+            {
+              "path": "/usr/lib/libobjc.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Foundation.framework/Foundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libSystem.B.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "@rpath/CydiaSubstrate.framework/CydiaSubstrate",
+              "kind": "required",
+              "classification": "bundled-name-candidate"
+            },
+            {
+              "path": "/System/Library/Frameworks/UIKit.framework/UIKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libicucore.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            }
+          ],
+          "segments": [
+            {
+              "name": "__TEXT",
+              "vmaddr": 0,
+              "vmsize": 65536,
+              "fileoff": 0,
+              "filesize": 65536,
+              "initial_protection": 5
+            },
+            {
+              "name": "__DATA",
+              "vmaddr": 65536,
+              "vmsize": 16384,
+              "fileoff": 65536,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__LINKEDIT",
+              "vmaddr": 81920,
+              "vmsize": 16384,
+              "fileoff": 81920,
+              "filesize": 8816,
+              "initial_protection": 1
+            }
+          ],
+          "path": "Payload/YouTube.app/Frameworks/YouTubeDislikesReturn.dylib",
+          "size": 90736,
+          "entitlement_keys": []
+        },
+        {
+          "format": "Mach-O64",
+          "cpu": "0x100000c",
+          "cpu_subtype": "0x0",
+          "filetype": 6,
+          "flags": "0x100085",
+          "entry_offsets": [],
+          "entry_in_executable_segment": false,
+          "platforms": [],
+          "encrypted": false,
+          "signature_ranges": [
+            [
+              51472,
+              1232
+            ]
+          ],
+          "rpaths": [],
+          "links": [
+            {
+              "path": "/usr/lib/libobjc.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Foundation.framework/Foundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libSystem.B.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "@rpath/CydiaSubstrate.framework/CydiaSubstrate",
+              "kind": "required",
+              "classification": "bundled-name-candidate"
+            }
+          ],
+          "segments": [
+            {
+              "name": "__TEXT",
+              "vmaddr": 0,
+              "vmsize": 32768,
+              "fileoff": 0,
+              "filesize": 32768,
+              "initial_protection": 5
+            },
+            {
+              "name": "__DATA",
+              "vmaddr": 32768,
+              "vmsize": 16384,
+              "fileoff": 32768,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__LINKEDIT",
+              "vmaddr": 49152,
+              "vmsize": 16384,
+              "fileoff": 49152,
+              "filesize": 3552,
+              "initial_protection": 1
+            }
+          ],
+          "path": "Payload/YouTube.app/Frameworks/YouQuality.dylib",
+          "size": 52704,
+          "entitlement_keys": []
+        }
+      ],
+      "unresolved_links": [
+        {
+          "binary": "Payload/YouTube.app/Frameworks/CydiaSubstrate.framework/CydiaSubstrate",
+          "path": "@rpath/libswiftCore.dylib",
+          "kind": "required",
+          "classification": "unresolved"
+        },
+        {
+          "binary": "Payload/YouTube.app/Frameworks/CydiaSubstrate.framework/CydiaSubstrate",
+          "path": "@rpath/libswiftCoreFoundation.dylib",
+          "kind": "weak",
+          "classification": "unresolved"
+        },
+        {
+          "binary": "Payload/YouTube.app/Frameworks/CydiaSubstrate.framework/CydiaSubstrate",
+          "path": "@rpath/libswiftDarwin.dylib",
+          "kind": "weak",
+          "classification": "unresolved"
+        },
+        {
+          "binary": "Payload/YouTube.app/Frameworks/CydiaSubstrate.framework/CydiaSubstrate",
+          "path": "@rpath/libswiftDispatch.dylib",
+          "kind": "required",
+          "classification": "unresolved"
+        },
+        {
+          "binary": "Payload/YouTube.app/Frameworks/CydiaSubstrate.framework/CydiaSubstrate",
+          "path": "@rpath/libswiftObjectiveC.dylib",
+          "kind": "weak",
+          "classification": "unresolved"
+        },
+        {
+          "binary": "Payload/YouTube.app/Frameworks/CydiaSubstrate.framework/CydiaSubstrate",
+          "path": "@rpath/libswiftos.dylib",
+          "kind": "weak",
+          "classification": "unresolved"
+        },
+        {
+          "binary": "Payload/YouTube.app/Frameworks/CydiaSubstrate.framework/CydiaSubstrate",
+          "path": "@rpath/libswiftFoundation.dylib",
+          "kind": "required",
+          "classification": "unresolved"
+        }
+      ],
+      "execution": "BLOCKED",
+      "reasons": [
+        "Runtime for independent MH_EXECUTE not implemented or device-validated; no guest code executed.",
+        "Static inventory does not establish safety, signing validity, runtime compatibility, or data isolation.",
+        "Extensions require separate compatibility and permission review.",
+        "Third-party modified application: rights, privacy, injected libraries and DRM-sensitive components require review before embedding."
+      ]
+    },
+    {
+      "id": "com.psychologytest.offline",
+      "name": "Translate",
+      "file": "Translate-unsigned.ipa",
+      "sha256": "9f3ee8481cbe93432f78ec62f01202960e3c423f3fcd468d6ec6ba0ff7c0b825",
+      "archive_crc": "PASS",
+      "entries": 9,
+      "uncompressed_bytes": 1528324,
+      "minimum_ios": "18.0",
+      "main_executable": "Payload/PsychologyTest.app/PsychologyTest",
+      "main_entry_valid": true,
+      "main_type": 2,
+      "main_encrypted": false,
+      "main_platforms": [
+        {
+          "platform": 2,
+          "minimum": "18.0.0",
+          "sdk": "18.5.0"
+        }
+      ],
+      "permissions": [],
+      "extension_ids": [],
+      "code_inventory": [
+        {
+          "format": "Mach-O64",
+          "cpu": "0x100000c",
+          "cpu_subtype": "0x0",
+          "filetype": 2,
+          "flags": "0x200085",
+          "entry_offsets": [
+            82700
+          ],
+          "entry_in_executable_segment": true,
+          "platforms": [
+            {
+              "platform": 2,
+              "minimum": "18.0.0",
+              "sdk": "18.5.0"
+            }
+          ],
+          "encrypted": false,
+          "signature_ranges": [],
+          "rpaths": [],
+          "links": [
+            {
+              "path": "/System/Library/Frameworks/Foundation.framework/Foundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libobjc.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libSystem.B.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/AVFAudio.framework/AVFAudio",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Translation.framework/Translation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/UIKit.framework/UIKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/_Translation_SwiftUI.framework/_Translation_SwiftUI",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftAVFoundation.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCore.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreAudio.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreFoundation.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreImage.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreMIDI.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreMedia.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftDarwin.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftDataDetection.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftDispatch.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftMetal.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftOSLog.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftObjectiveC.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftQuartzCore.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftSpatial.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftXPC.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswift_Builtin_float.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswift_Concurrency.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswift_errno.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswift_math.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswift_signal.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswift_stdio.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswift_time.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftos.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftsimd.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftsys_time.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftunistd.dylib",
+              "kind": "weak",
+              "classification": "system"
+            }
+          ],
+          "segments": [
+            {
+              "name": "__PAGEZERO",
+              "vmaddr": 0,
+              "vmsize": 4294967296,
+              "fileoff": 0,
+              "filesize": 0,
+              "initial_protection": 0
+            },
+            {
+              "name": "__TEXT",
+              "vmaddr": 4294967296,
+              "vmsize": 196608,
+              "fileoff": 0,
+              "filesize": 196608,
+              "initial_protection": 5
+            },
+            {
+              "name": "__DATA_CONST",
+              "vmaddr": 4295163904,
+              "vmsize": 16384,
+              "fileoff": 196608,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__DATA",
+              "vmaddr": 4295180288,
+              "vmsize": 16384,
+              "fileoff": 212992,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__LINKEDIT",
+              "vmaddr": 4295196672,
+              "vmsize": 442368,
+              "fileoff": 229376,
+              "filesize": 439592,
+              "initial_protection": 1
+            }
+          ],
+          "path": "Payload/PsychologyTest.app/PsychologyTest",
+          "size": 668968,
+          "entitlement_keys": []
+        }
+      ],
+      "unresolved_links": [],
+      "execution": "BLOCKED",
+      "reasons": [
+        "Runtime for independent MH_EXECUTE not implemented or device-validated; no guest code executed.",
+        "Static inventory does not establish safety, signing validity, runtime compatibility, or data isolation."
+      ]
+    },
+    {
+      "id": "local.master.tethercam",
+      "name": "TetherCam",
+      "file": "TetherCam-unsigned.ipa",
+      "sha256": "340214589becdebf7c06ece3dac437344369f6b694b6e919c368f99cef3f391c",
+      "archive_crc": "PASS",
+      "entries": 8,
+      "uncompressed_bytes": 2931850,
+      "minimum_ios": "16.0",
+      "main_executable": "Payload/TetherCam.app/TetherCam",
+      "main_entry_valid": true,
+      "main_type": 2,
+      "main_encrypted": false,
+      "main_platforms": [
+        {
+          "platform": 2,
+          "minimum": "16.0.0",
+          "sdk": "18.5.0"
+        }
+      ],
+      "permissions": [
+        "NSCameraUsageDescription",
+        "NSLocalNetworkUsageDescription"
+      ],
+      "extension_ids": [],
+      "code_inventory": [
+        {
+          "format": "Mach-O64",
+          "cpu": "0x100000c",
+          "cpu_subtype": "0x0",
+          "filetype": 2,
+          "flags": "0x200085",
+          "entry_offsets": [
+            247020
+          ],
+          "entry_in_executable_segment": true,
+          "platforms": [
+            {
+              "platform": 2,
+              "minimum": "16.0.0",
+              "sdk": "18.5.0"
+            }
+          ],
+          "encrypted": false,
+          "signature_ranges": [],
+          "rpaths": [
+            "@executable_path/Frameworks"
+          ],
+          "links": [
+            {
+              "path": "/System/Library/Frameworks/Foundation.framework/Foundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libobjc.A.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/libSystem.B.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/AVFoundation.framework/AVFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/Combine.framework/Combine",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/PhotosUI.framework/PhotosUI",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/System/Library/Frameworks/UIKit.framework/UIKit",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftAVFoundation.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCore.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreAudio.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreFoundation.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreImage.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreLocation.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreMIDI.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftCoreMedia.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftDarwin.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftDataDetection.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftDispatch.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftMetal.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftOSLog.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftObjectiveC.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftQuartzCore.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftSpatial.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftXPC.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswift_Concurrency.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftos.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftsimd.dylib",
+              "kind": "weak",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftPhotosUI.dylib",
+              "kind": "required",
+              "classification": "system"
+            },
+            {
+              "path": "/usr/lib/swift/libswiftUIKit.dylib",
+              "kind": "weak",
+              "classification": "system"
+            }
+          ],
+          "segments": [
+            {
+              "name": "__PAGEZERO",
+              "vmaddr": 0,
+              "vmsize": 4294967296,
+              "fileoff": 0,
+              "filesize": 0,
+              "initial_protection": 0
+            },
+            {
+              "name": "__TEXT",
+              "vmaddr": 4294967296,
+              "vmsize": 458752,
+              "fileoff": 0,
+              "filesize": 458752,
+              "initial_protection": 5
+            },
+            {
+              "name": "__DATA_CONST",
+              "vmaddr": 4295426048,
+              "vmsize": 32768,
+              "fileoff": 458752,
+              "filesize": 32768,
+              "initial_protection": 3
+            },
+            {
+              "name": "__DATA",
+              "vmaddr": 4295458816,
+              "vmsize": 32768,
+              "fileoff": 491520,
+              "filesize": 16384,
+              "initial_protection": 3
+            },
+            {
+              "name": "__LINKEDIT",
+              "vmaddr": 4295491584,
+              "vmsize": 999424,
+              "fileoff": 507904,
+              "filesize": 996224,
+              "initial_protection": 1
+            }
+          ],
+          "path": "Payload/TetherCam.app/TetherCam",
+          "size": 1504128,
+          "entitlement_keys": []
+        }
+      ],
+      "unresolved_links": [],
+      "execution": "BLOCKED",
+      "reasons": [
+        "Runtime for independent MH_EXECUTE not implemented or device-validated; no guest code executed.",
+        "Static inventory does not establish safety, signing validity, runtime compatibility, or data isolation."
+      ]
+    }
+  ],
+  "failures": [],
+  "missing": []
+}
