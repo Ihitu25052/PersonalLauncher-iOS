@@ -7,6 +7,7 @@
 #import <string.h>
 #import <limits.h>
 #import <QuartzCore/QuartzCore.h>
+#import <dispatch/dispatch.h>
 
 static NSString *const HostID = @"com.personal.launcher.r6lab";
 static NSString *statePath(NSString *name) {
@@ -76,6 +77,14 @@ static NSString *routeForURL(NSURL *url) {
     if ([s isEqualToString:@"pllauncher-r9://open/tethercam"]) return @"TetherCam:entry";
     return nil;
 }
+// Opt-in direct shortcut: only two fixed routes, never arbitrary payloads.
+static NSString *routeForPrepareURL(NSURL *url) {
+    NSString *s=url.absoluteString;
+    if ([s isEqualToString:@"pllauncher-r9://prepare/translate"]) return @"Translate:entry";
+    if ([s isEqualToString:@"pllauncher-r9://prepare/tethercam"]) return @"TetherCam:entry";
+    return nil;
+}
+static BOOL directEnabled(void) { return [readState(@"R91-direct-enabled.txt") isEqualToString:@"yes"]; }
 static NSString *routeForQuickAction(NSString *type) {
     if ([type isEqualToString:@"pllauncher.translate"]) return @"Translate:entry";
     if ([type isEqualToString:@"pllauncher.tethercam"]) return @"TetherCam:entry";
@@ -84,6 +93,8 @@ static NSString *routeForQuickAction(NSString *type) {
 @interface LabController : UIViewController
 @property(nonatomic,strong) UILabel *status;
 @property(nonatomic,strong) UIStackView *diagnostics;
+@property(nonatomic,copy) NSString *restartRoute;
+- (BOOL)prepareDirectRoute:(NSString *)route;
 - (BOOL)selectRoute:(NSString *)route;
 @end
 @implementation LabController
@@ -121,16 +132,21 @@ static NSString *routeForQuickAction(NSString *type) {
     [stack addArrangedSubview:[self label:@"Home Screen shortcuts: copy a link, create a Shortcuts Open URLs action and Add to Home Screen. Links select the app for the next cold launch; use only from this menu." style:UIFontTextStyleFootnote]];
     [stack addArrangedSubview:[self button:@"Copy Translate shortcut URL" route:@"pllauncher-r9://open/translate" action:@selector(copyLink:)]];
     [stack addArrangedSubview:[self button:@"Copy TetherCam shortcut URL" route:@"pllauncher-r9://open/tethercam" action:@selector(copyLink:)]];
+    [stack addArrangedSubview:[self label:@"Experimental Direct Shortcut: enable below, then create a shortcut with Open URLs (prepare link), Wait 2 seconds, Open App (PL Launcher). Starts from the idle menu only; may briefly close the menu. Never use while a guest is active." style:UIFontTextStyleFootnote]];
+    [stack addArrangedSubview:[self button:directEnabled()?@"Direct Shortcut: ON (tap to disable)":@"Direct Shortcut: OFF (tap to enable)" route:nil action:@selector(toggleDirect:)]];
+    [stack addArrangedSubview:[self button:@"Copy Translate direct URL" route:@"pllauncher-r9://prepare/translate" action:@selector(copyLink:)]];
+    [stack addArrangedSubview:[self button:@"Copy TetherCam direct URL" route:@"pllauncher-r9://prepare/tethercam" action:@selector(copyLink:)]];
     [stack addArrangedSubview:[self button:@"Diagnostics" route:nil action:@selector(toggleDiagnostics)]];
     self.diagnostics=[UIStackView new]; self.diagnostics.axis=UILayoutConstraintAxisVertical; self.diagnostics.spacing=8; self.diagnostics.hidden=YES; [stack addArrangedSubview:self.diagnostics];
     [self.diagnostics addArrangedSubview:[self label:readState(@"R6-last.txt") ?: @"No trial yet" style:UIFontTextStyleFootnote]];
+    [self.diagnostics addArrangedSubview:[self label:readState(@"R91-direct.txt") ?: @"No direct trial yet" style:UIFontTextStyleFootnote]];
     [self.diagnostics addArrangedSubview:[self label:@"Experimental shared sandbox. Do not enter sensitive data. This is not app isolation." style:UIFontTextStyleFootnote]];
     for(NSString *route in @[@"Translate:load",@"Translate:entry",@"TetherCam:load",@"TetherCam:entry"]) {
         [self.diagnostics addArrangedSubview:[self button:route route:route action:@selector(arm:)]];
     }
 }
 - (BOOL)selectRoute:(NSString *)route {
-    if (!route || ![@[@"Translate:entry",@"TetherCam:entry"] containsObject:route]) return NO;
+    if (self.restartRoute || !route || ![@[@"Translate:entry",@"TetherCam:entry"] containsObject:route]) return NO;
     [self loadViewIfNeeded];
     BOOL ok=writeState(@"R6-route.txt",route);
     self.status.text=ok?[NSString stringWithFormat:@"Selected: %@. Close and reopen Launcher.",[route componentsSeparatedByString:@":"][0]]:@"FAIL writing route";
@@ -139,31 +155,67 @@ static NSString *routeForQuickAction(NSString *type) {
 - (void)selectApp:(UIButton *)sender { [self selectRoute:sender.accessibilityIdentifier]; }
 - (void)copyLink:(UIButton *)sender {
     NSString *s=sender.accessibilityIdentifier;
-    if (!routeForURL([NSURL URLWithString:s])) return;
+    if (!routeForURL([NSURL URLWithString:s]) && !routeForPrepareURL([NSURL URLWithString:s])) return;
     UIPasteboard.generalPasteboard.string=s;
     self.status.text=[NSString stringWithFormat:@"Copied %@. Paste into Shortcuts > Open URLs.",s];
 }
+- (void)toggleDirect:(UIButton *)sender {
+    if (self.restartRoute) return;
+    BOOL enable=!directEnabled();
+    if (!writeState(@"R91-direct-enabled.txt",enable?@"yes":@"no")) { self.status.text=@"FAIL writing Direct Shortcut setting"; return; }
+    [sender setTitle:enable?@"Direct Shortcut: ON (tap to disable)":@"Direct Shortcut: OFF (tap to enable)" forState:UIControlStateNormal];
+    self.status.text=enable?@"Direct Shortcut enabled. Use a prepare URL + Wait + Open App from Shortcuts.":@"Direct Shortcut disabled; manual launch unchanged.";
+}
+- (BOOL)prepareDirectRoute:(NSString *)route {
+    if (!isLab() || !directEnabled() || ![@[@"Translate:entry",@"TetherCam:entry"] containsObject:route]) return NO;
+    // Duplicate cold-launch callbacks are possible. Never schedule a second exit.
+    if (self.restartRoute) return [self.restartRoute isEqualToString:route];
+    [self loadViewIfNeeded];
+    if (readState(@"R6-route.txt") != nil || self.presentedViewController) {
+        self.status.text=@"Direct Shortcut blocked: cancel existing selection or close the dialog first."; return NO;
+    }
+    if (!writeState(@"R91-direct.txt",[NSString stringWithFormat:@"%@ requested from idle menu",route]) || !writeState(@"R6-route.txt",route)) {
+        self.status.text=@"FAIL writing direct route; no restart."; return NO;
+    }
+    self.restartRoute=route;
+    self.status.text=@"Direct Shortcut prepared. Shortcuts must reopen PL Launcher.";
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW,(int64_t)(0.35*NSEC_PER_SEC)),dispatch_get_main_queue(),^{
+        // Only this host menu can terminate itself. Never install hooks in a guest.
+        if (![self.restartRoute isEqualToString:route] || !directEnabled() || ![readState(@"R6-route.txt") isEqualToString:route] || self.viewIfLoaded.window.rootViewController != self || self.presentedViewController) {
+            self.restartRoute=nil; return;
+        }
+        if (!writeState(@"R91-direct.txt",[NSString stringWithFormat:@"%@ prepared; idle menu exit requested. Await external reopen.",route])) { self.restartRoute=nil; self.status.text=@"FAIL writing diagnostics; use manual reopen."; return; }
+        exit(0);
+    });
+    return YES;
+}
 - (void)toggleDiagnostics { self.diagnostics.hidden=!self.diagnostics.hidden; }
 - (void)arm:(UIButton*)sender {
+    if (self.restartRoute) return;
     NSString *route=sender.accessibilityIdentifier;
     UIAlertController *a=[UIAlertController alertControllerWithTitle:@"Arm next cold launch?" message:@"Use without personal data. Close this lab in app switcher then reopen." preferredStyle:UIAlertControllerStyleAlert];
     [a addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
     [a addAction:[UIAlertAction actionWithTitle:@"Arm" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action){ self.status.text=writeState(@"R6-route.txt",route)?[NSString stringWithFormat:@"Armed: %@. Force-close lab and reopen.",route]:@"FAIL writing route"; }]]; [self presentViewController:a animated:YES completion:nil];
 }
-- (void)cancel { NSError *err=nil; NSFileManager *fm=NSFileManager.defaultManager; NSString *path=statePath(@"R6-route.txt"); BOOL ok=![fm fileExistsAtPath:path] || [fm removeItemAtPath:path error:&err]; self.status.text=ok?@"Pending selection cancelled":@"FAIL cancelling selection"; }
+- (void)cancel { self.restartRoute=nil; NSError *err=nil; NSFileManager *fm=NSFileManager.defaultManager; NSString *path=statePath(@"R6-route.txt"); BOOL ok=![fm fileExistsAtPath:path] || [fm removeItemAtPath:path error:&err]; self.status.text=ok?@"Pending selection cancelled":@"FAIL cancelling selection"; }
 @end
 @interface LabDelegate : UIResponder<UIApplicationDelegate>
 @property(nonatomic,strong) UIWindow *window;
 @end
 @implementation LabDelegate
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)options { self.window=[[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds]; self.window.rootViewController=[LabController new]; [self.window makeKeyAndVisible];
+    NSURL *url=options[UIApplicationLaunchOptionsURLKey];
+    if ([url isKindOfClass:NSURL.class]) { NSString *prepare=routeForPrepareURL(url); if (prepare) [(LabController *)self.window.rootViewController prepareDirectRoute:prepare]; }
     UIApplicationShortcutItem *item=options[UIApplicationLaunchOptionsShortcutItemKey];
     if (item) { NSString *route=routeForQuickAction(item.type); if (route) { [(LabController *)self.window.rootViewController selectRoute:route]; return NO; } }
     return YES;
 }
 - (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenURLOptionsKey,id> *)options {
+    if (![self.window.rootViewController isKindOfClass:LabController.class]) return NO;
+    NSString *prepare=routeForPrepareURL(url);
+    if (prepare) return [(LabController *)self.window.rootViewController prepareDirectRoute:prepare];
     NSString *route=routeForURL(url);
-    if (!route || ![self.window.rootViewController isKindOfClass:LabController.class]) return NO;
+    if (!route) return NO;
     return [(LabController *)self.window.rootViewController selectRoute:route];
 }
 - (void)application:(UIApplication *)application performActionForShortcutItem:(UIApplicationShortcutItem *)item completionHandler:(void (^)(BOOL))completionHandler {
