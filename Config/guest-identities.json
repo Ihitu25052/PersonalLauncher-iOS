@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "launcherBundleID": "com.personal.launcher.proof",
+  "guests": [
+    {
+      "id": "com.psychologytest.offline",
+      "name": "Translate",
+      "originalBundleID": "com.psychologytest.offline",
+      "version": "2.1.0",
+      "minimumIOS": "18.0",
+      "sha256": "9f3ee8481cbe93432f78ec62f01202960e3c423f3fcd468d6ec6ba0ff7c0b825",
+      "status": "blocked",
+      "reason": "Guest ưu tiên 1; runtime IPA độc lập chưa triển khai."
+    },
+    {
+      "id": "local.master.tethercam",
+      "name": "TetherCam",
+      "originalBundleID": "local.master.TetherCam",
+      "version": "0.3.3",
+      "minimumIOS": "16.0",
+      "sha256": "340214589becdebf7c06ece3dac437344369f6b694b6e919c368f99cef3f391c",
+      "status": "blocked",
+      "reason": "Cần kiểm tra camera và mạng nội bộ; chưa có runtime IPA."
+    },
+    {
+      "id": "com.google.ios.youtube",
+      "name": "YouTube Plus",
+      "originalBundleID": "com.google.ios.youtube",
+      "version": "21.18.4",
+      "minimumIOS": "16.0",
+      "sha256": "06bf5aadcc0f1b20a2070babc1796a841bf129422434cbd61b3e03fdd3e6c8aa",
+      "status": "blocked",
+      "reason": "Nhiều thư viện mod, entitlement và Safari extension; chưa được duyệt."
+    }
+  ],
+  "note": "Reserved IDs only. No guest execution enabled. Do not mix fixture and guest data."
+}

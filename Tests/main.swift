@@ -1,0 +1,22 @@
+import Foundation
+let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+defer { try? FileManager.default.removeItem(at: root) }
+let store = PersistentStore(root: root)
+let a = ModuleData(counter: 11, note: "A saved")
+let b = ModuleData(counter: 22, note: "B saved")
+try store.write(a, id: "fixture-a")
+try store.write(b, id: "fixture-b")
+let fresh = PersistentStore(root: root)
+try fresh.write(ModuleData(counter: 33, note: "new"), id: "fixture-c")
+let oldA = try fresh.read("fixture-a"), oldB = try fresh.read("fixture-b")
+precondition(oldA == a && oldB == b)
+try fresh.write(ModuleData(counter: 44, note: "updated"), id: "fixture-a")
+let stillB = try fresh.read("fixture-b")
+precondition(stillB == b)
+let backup = try fresh.backup()
+precondition(backup.records.count == 3 && backup.records["fixture-b"] == b)
+precondition(!PersistentStore.valid("../bad") && !PersistentStore.valid("..") && !PersistentStore.valid("a/b"))
+let corrupt = try fresh.location("fixture-b")
+try Data("broken".utf8).write(to: corrupt)
+do { _ = try fresh.read("fixture-b"); fatalError("corruption not detected") } catch {}
+print("PASS: persistence, independent records, backup, invalid IDs, corrupt data detection")

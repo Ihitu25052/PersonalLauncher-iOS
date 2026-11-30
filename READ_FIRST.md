@@ -1,0 +1,3 @@
+# READ FIRST — V0.3
+
+Current task: prove Sideloadly can sign and install a single app with embedded native frameworks and preserve fixture data on install-over. See Docs/RUNTIME_V03.md. Do not claim standalone IPA runtime is ready. No IPA files are included or executed. Maintain same effective Launcher bundle ID, Apple ID, fixed guest IDs and data paths. No LiveContainer/SideStore/AltStore installed separately, no JIT for this probe, no reverse decompilation. Never uninstall Launcher to update. Back up outside it. No certificates, Apple IDs or original third-party IPAs in CI or GitHub. All real guests remain blocked. Device test is mandatory before building further guest runtime.

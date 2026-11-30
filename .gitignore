@@ -1,0 +1,13 @@
+build/
+DerivedData/
+*.ipa
+*.p12
+*.mobileprovision
+*.key
+*.pem
+*.xcuserstate
+xcuserdata/
+__pycache__/
+Reports/
+Backups/
+.DS_Store

@@ -1,0 +1,452 @@
+{
+  "file": "YTPlusM_21.18.4_5.2.1.updated.ipa",
+  "sha256": "06bf5aadcc0f1b20a2070babc1796a841bf129422434cbd61b3e03fdd3e6c8aa",
+  "bundle_id": "com.google.ios.youtube",
+  "display_name": "YouTube",
+  "version": "21.18.4",
+  "minimum_ios": "16.0",
+  "executable": "YouTube",
+  "header": {
+    "format": "Mach-O64",
+    "cpu": "0x100000c",
+    "filetype": 2,
+    "encryption": "no active encryption flag in inspected header",
+    "linked_libraries": [
+      "@rpath/widevine_cdm_secured_ios.framework/widevine_cdm_secured_ios",
+      "/usr/lib/libc++.1.dylib",
+      "/usr/lib/libresolv.9.dylib",
+      "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+      "/System/Library/Frameworks/CFNetwork.framework/CFNetwork",
+      "/System/Library/Frameworks/Security.framework/Security",
+      "/System/Library/Frameworks/MetricKit.framework/MetricKit",
+      "/System/Library/Frameworks/IntentsUI.framework/IntentsUI",
+      "/System/Library/Frameworks/CoreSpotlight.framework/CoreSpotlight",
+      "/System/Library/Frameworks/DeclaredAgeRange.framework/DeclaredAgeRange",
+      "/System/Library/Frameworks/Combine.framework/Combine",
+      "/System/Library/Frameworks/GroupActivities.framework/GroupActivities",
+      "/System/Library/Frameworks/AddressBook.framework/AddressBook",
+      "/System/Library/Frameworks/Accessibility.framework/Accessibility",
+      "/System/Library/Frameworks/CoreServices.framework/CoreServices",
+      "/usr/lib/libxml2.2.dylib",
+      "/usr/lib/libsqlite3.dylib",
+      "/usr/lib/libz.1.dylib",
+      "/usr/lib/libSystem.B.dylib",
+      "/System/Library/Frameworks/Foundation.framework/Foundation",
+      "/System/Library/Frameworks/CoreVideo.framework/CoreVideo",
+      "/System/Library/Frameworks/MetalKit.framework/MetalKit",
+      "/usr/lib/libbsm.0.dylib",
+      "/System/Library/Frameworks/CoreML.framework/CoreML",
+      "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
+      "/System/Library/Frameworks/AppIntents.framework/AppIntents",
+      "/usr/lib/libcompression.dylib",
+      "/System/Library/Frameworks/CallKit.framework/CallKit",
+      "/System/Library/Frameworks/AVRouting.framework/AVRouting",
+      "/System/Library/Frameworks/StoreKit.framework/StoreKit",
+      "/System/Library/Frameworks/MessageUI.framework/MessageUI",
+      "/System/Library/Frameworks/AppTrackingTransparency.framework/AppTrackingTransparency",
+      "/System/Library/Frameworks/OpenGLES.framework/OpenGLES",
+      "/System/Library/Frameworks/AVFoundation.framework/AVFoundation",
+      "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+      "/System/Library/Frameworks/CoreMedia.framework/CoreMedia",
+      "/System/Library/Frameworks/GLKit.framework/GLKit",
+      "/System/Library/Frameworks/QuartzCore.framework/QuartzCore",
+      "/System/Library/Frameworks/IOSurface.framework/IOSurface",
+      "/System/Library/Frameworks/CoreHaptics.framework/CoreHaptics",
+      "/System/Library/Frameworks/NaturalLanguage.framework/NaturalLanguage",
+      "/System/Library/Frameworks/CoreMotion.framework/CoreMotion",
+      "/System/Library/Frameworks/Accelerate.framework/Accelerate",
+      "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+      "/System/Library/Frameworks/DeviceCheck.framework/DeviceCheck",
+      "/System/Library/Frameworks/BackgroundTasks.framework/BackgroundTasks",
+      "/System/Library/Frameworks/AuthenticationServices.framework/AuthenticationServices",
+      "/System/Library/Frameworks/Contacts.framework/Contacts",
+      "/System/Library/Frameworks/PhotosUI.framework/PhotosUI",
+      "/System/Library/Frameworks/MediaAccessibility.framework/MediaAccessibility",
+      "/System/Library/Frameworks/MetalPerformanceShaders.framework/MetalPerformanceShaders",
+      "/System/Library/Frameworks/SafariServices.framework/SafariServices",
+      "/System/Library/Frameworks/UserNotifications.framework/UserNotifications",
+      "/System/Library/Frameworks/AVKit.framework/AVKit",
+      "/System/Library/Frameworks/Network.framework/Network",
+      "/System/Library/Frameworks/MediaPlayer.framework/MediaPlayer",
+      "/System/Library/Frameworks/AudioToolbox.framework/AudioToolbox",
+      "/System/Library/Frameworks/Metal.framework/Metal",
+      "/System/Library/Frameworks/OSLog.framework/OSLog",
+      "/System/Library/Frameworks/CoreAudio.framework/CoreAudio",
+      "/System/Library/Frameworks/LocalAuthentication.framework/LocalAuthentication",
+      "/System/Library/Frameworks/AdSupport.framework/AdSupport",
+      "/System/Library/Frameworks/CoreData.framework/CoreData",
+      "/System/Library/Frameworks/CoreTelephony.framework/CoreTelephony",
+      "/System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore",
+      "/System/Library/Frameworks/CoreLocation.framework/CoreLocation",
+      "/System/Library/Frameworks/SystemConfiguration.framework/SystemConfiguration",
+      "/System/Library/Frameworks/UniformTypeIdentifiers.framework/UniformTypeIdentifiers",
+      "/System/Library/Frameworks/WebKit.framework/WebKit",
+      "/System/Library/Frameworks/CoreImage.framework/CoreImage",
+      "/System/Library/Frameworks/ImageIO.framework/ImageIO",
+      "/System/Library/Frameworks/MobileCoreServices.framework/MobileCoreServices",
+      "/System/Library/Frameworks/CoreText.framework/CoreText",
+      "/System/Library/Frameworks/VideoToolbox.framework/VideoToolbox",
+      "/System/Library/Frameworks/CloudKit.framework/CloudKit",
+      "/System/Library/Frameworks/AVFAudio.framework/AVFAudio",
+      "/System/Library/Frameworks/Photos.framework/Photos",
+      "/System/Library/Frameworks/WidgetKit.framework/WidgetKit",
+      "/System/Library/Frameworks/Intents.framework/Intents",
+      "/System/Library/Frameworks/UIKit.framework/UIKit",
+      "/usr/lib/libobjc.A.dylib",
+      "/System/Library/Frameworks/_AppIntents_SwiftUI.framework/_AppIntents_SwiftUI",
+      "/System/Library/Frameworks/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI",
+      "/usr/lib/swift/libswiftAVFoundation.dylib",
+      "/usr/lib/swift/libswiftAccelerate.dylib",
+      "/usr/lib/swift/libswiftCompression.dylib",
+      "/usr/lib/swift/libswiftCore.dylib",
+      "/usr/lib/swift/libswiftCoreAudio.dylib",
+      "/usr/lib/swift/libswiftCoreFoundation.dylib",
+      "/usr/lib/swift/libswiftCoreImage.dylib",
+      "/usr/lib/swift/libswiftCoreLocation.dylib",
+      "/usr/lib/swift/libswiftCoreMIDI.dylib",
+      "/usr/lib/swift/libswiftCoreMedia.dylib",
+      "/usr/lib/swift/libswiftDarwin.dylib",
+      "/usr/lib/swift/libswiftDispatch.dylib",
+      "/usr/lib/swift/libswiftGLKit.dylib",
+      "/usr/lib/swift/libswiftIntents.dylib",
+      "/usr/lib/swift/libswiftMetal.dylib",
+      "/usr/lib/swift/libswiftMetalKit.dylib",
+      "/usr/lib/swift/libswiftModelIO.dylib",
+      "/usr/lib/swift/libswiftOSLog.dylib",
+      "/usr/lib/swift/libswiftObjectiveC.dylib",
+      "/usr/lib/swift/libswiftQuartzCore.dylib",
+      "/usr/lib/swift/libswiftSpatial.dylib",
+      "/usr/lib/swift/libswiftSynchronization.dylib",
+      "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+      "/usr/lib/swift/libswiftXPC.dylib",
+      "/usr/lib/swift/libswift_Concurrency.dylib",
+      "/usr/lib/swift/libswift_StringProcessing.dylib",
+      "/usr/lib/swift/libswiftos.dylib",
+      "/usr/lib/swift/libswiftsimd.dylib",
+      "/usr/lib/swift/libswiftCoreGraphics.dylib",
+      "/usr/lib/swift/libswiftNetwork.dylib",
+      "/usr/lib/swift/libswiftUIKit.dylib",
+      "@rpath/YTLite.dylib",
+      "@rpath/DontEatMyContent.dylib",
+      "@rpath/Gonerino.dylib",
+      "@rpath/YouTubeDislikesReturn.dylib",
+      "@rpath/YouGroupSettings.dylib",
+      "@rpath/YouPiP.dylib",
+      "@rpath/YouSpeed.dylib",
+      "@rpath/YouQuality.dylib",
+      "@rpath/YTABConfig.dylib",
+      "@rpath/LowContrastMode.dylib",
+      "@rpath/YTUHD.dylib",
+      "@rpath/YTVideoOverlay.dylib",
+      "@rpath/YTweaks.dylib"
+    ]
+  },
+  "extensions": [
+    "Payload/YouTube.app/PlugIns/OpenYoutubeSafariExtension.appex"
+  ],
+  "framework_paths": [
+    "Payload/YouTube.app/Frameworks/CydiaSubstrate.framework/Info.plist",
+    "Payload/YouTube.app/Frameworks/DontEatMyContent.dylib",
+    "Payload/YouTube.app/Frameworks/Gonerino.dylib",
+    "Payload/YouTube.app/Frameworks/LowContrastMode.dylib",
+    "Payload/YouTube.app/Frameworks/YTABConfig.dylib",
+    "Payload/YouTube.app/Frameworks/YTLite.dylib",
+    "Payload/YouTube.app/Frameworks/YTUHD.dylib",
+    "Payload/YouTube.app/Frameworks/YTVideoOverlay.dylib",
+    "Payload/YouTube.app/Frameworks/YTweaks.dylib",
+    "Payload/YouTube.app/Frameworks/YouGroupSettings.dylib",
+    "Payload/YouTube.app/Frameworks/YouPiP.dylib",
+    "Payload/YouTube.app/Frameworks/YouQuality.dylib",
+    "Payload/YouTube.app/Frameworks/YouSpeed.dylib",
+    "Payload/YouTube.app/Frameworks/YouTubeDislikesReturn.dylib",
+    "Payload/YouTube.app/Frameworks/widevine_cdm_secured_ios.framework/Info.plist"
+  ],
+  "usage_description_keys": [
+    "NSAppleMusicUsageDescription",
+    "NSBluetoothPeripheralUsageDescription",
+    "NSCameraUsageDescription",
+    "NSContactsUsageDescription",
+    "NSLocalNetworkUsageDescription",
+    "NSLocationWhenInUseUsageDescription",
+    "NSMicrophoneUsageDescription",
+    "NSPhotoLibraryUsageDescription",
+    "NSUserTrackingUsageDescription"
+  ],
+  "flags": [
+    "App extensions require separate review and are not supported by POC"
+  ],
+  "status": "STATIC_INTAKE_ONLY_NOT_CLEARED_FOR_EXECUTION",
+  "limitations": "ZIP CRC, metadata, thin Mach-O load commands and embedded XML entitlements only. Not a verified signature, full source review, malware clearance, network audit or runtime test. No execution or modification.",
+  "archive_bytes": 130531972,
+  "uncompressed_bytes": 311478105,
+  "archive_entries": 12028,
+  "crc_bad_entry": null,
+  "embedded_provisioning_profiles": [],
+  "macho64_binaries": [
+    {
+      "path": "Payload/YouTube.app/PlugIns/OpenYoutubeSafariExtension.appex/OpenYouTubeSafariExtension",
+      "cpu": "0x100000c",
+      "filetype": 2,
+      "cryptid": [
+        0
+      ],
+      "signature_load_command": [
+        70352,
+        19808
+      ],
+      "entitlements_xml": {
+        "application-identifier": "MSDD9W4QCP.com.google.ios.youtube.OpenYouTube.Extension",
+        "com.apple.developer.team-identifier": "MSDD9W4QCP",
+        "get-task-allow": true
+      }
+    },
+    {
+      "path": "Payload/YouTube.app/YouTube",
+      "cpu": "0x100000c",
+      "filetype": 2,
+      "cryptid": [
+        0
+      ],
+      "signature_load_command": [
+        201770496,
+        1579568
+      ],
+      "entitlements_xml": {
+        "com.apple.developer.usernotifications.communication": true,
+        "com.apple.developer.declared-age-range": true,
+        "com.apple.developer.group-session": true,
+        "com.apple.developer.networking.multicast": true,
+        "application-identifier": "EQHXZ8M8AV.com.google.ios.youtube",
+        "com.apple.developer.networking.wifi-info": true,
+        "aps-environment": "production",
+        "com.apple.developer.usernotifications.time-sensitive": true,
+        "com.apple.developer.associated-domains": [
+          "applinks:accounts.google.com",
+          "applinks:www.youtube.com",
+          "applinks:youtu.be",
+          "applinks:youtube.com",
+          "applinks:m.youtube.com",
+          "applinks:studio.youtube.com",
+          "webcredentials:google.com"
+        ],
+        "com.apple.developer.device-information.user-assigned-device-name": true,
+        "com.apple.developer.siri": true,
+        "com.apple.developer.coremedia.allow-alternate-video-decoder-selection": true,
+        "keychain-access-groups": [
+          "EQHXZ8M8AV.com.google.ios.youtube",
+          "EQHXZ8M8AV.com.google.common.SSO",
+          "EQHXZ8M8AV.com.google.common.folsom"
+        ],
+        "com.apple.developer.storekit.request-data": true,
+        "com.apple.security.application-groups": [
+          "group.com.google.YouTube",
+          "group.com.google.common"
+        ]
+      }
+    },
+    {
+      "path": "Payload/YouTube.app/Frameworks/YouSpeed.dylib",
+      "cpu": "0x100000c",
+      "filetype": 6,
+      "cryptid": [
+        0
+      ],
+      "signature_load_command": [
+        68832,
+        1440
+      ],
+      "entitlements_xml": null
+    },
+    {
+      "path": "Payload/YouTube.app/Frameworks/YouPiP.dylib",
+      "cpu": "0x100000c",
+      "filetype": 6,
+      "cryptid": [
+        0
+      ],
+      "signature_load_command": [
+        88032,
+        1680
+      ],
+      "entitlements_xml": null
+    },
+    {
+      "path": "Payload/YouTube.app/Frameworks/YTLite.dylib",
+      "cpu": "0x100000c",
+      "filetype": 6,
+      "cryptid": [
+        0
+      ],
+      "signature_load_command": [
+        19630512,
+        249712
+      ],
+      "entitlements_xml": null
+    },
+    {
+      "path": "Payload/YouTube.app/Frameworks/YouGroupSettings.dylib",
+      "cpu": "0x100000c",
+      "filetype": 6,
+      "cryptid": [
+        0
+      ],
+      "signature_load_command": [
+        67872,
+        1456
+      ],
+      "entitlements_xml": null
+    },
+    {
+      "path": "Payload/YouTube.app/Frameworks/DontEatMyContent.dylib",
+      "cpu": "0x100000c",
+      "filetype": 6,
+      "cryptid": [
+        0
+      ],
+      "signature_load_command": [
+        85040,
+        1664
+      ],
+      "entitlements_xml": null
+    },
+    {
+      "path": "Payload/YouTube.app/Frameworks/CydiaSubstrate.framework/CydiaSubstrate",
+      "cpu": "0x100000c",
+      "filetype": 6,
+      "cryptid": [
+        0
+      ],
+      "signature_load_command": [
+        374672,
+        5296
+      ],
+      "entitlements_xml": null
+    },
+    {
+      "path": "Payload/YouTube.app/Frameworks/widevine_cdm_secured_ios.framework/widevine_cdm_secured_ios",
+      "cpu": "0x100000c",
+      "filetype": 6,
+      "cryptid": [
+        0
+      ],
+      "signature_load_command": [
+        3495360,
+        107440
+      ],
+      "entitlements_xml": null
+    },
+    {
+      "path": "Payload/YouTube.app/Frameworks/YTUHD.dylib",
+      "cpu": "0x100000c",
+      "filetype": 6,
+      "cryptid": [
+        0
+      ],
+      "signature_load_command": [
+        86544,
+        1680
+      ],
+      "entitlements_xml": null
+    },
+    {
+      "path": "Payload/YouTube.app/Frameworks/YTABConfig.dylib",
+      "cpu": "0x100000c",
+      "filetype": 6,
+      "cryptid": [
+        0
+      ],
+      "signature_load_command": [
+        88256,
+        1696
+      ],
+      "entitlements_xml": null
+    },
+    {
+      "path": "Payload/YouTube.app/Frameworks/YTVideoOverlay.dylib",
+      "cpu": "0x100000c",
+      "filetype": 6,
+      "cryptid": [
+        0
+      ],
+      "signature_load_command": [
+        69392,
+        1456
+      ],
+      "entitlements_xml": null
+    },
+    {
+      "path": "Payload/YouTube.app/Frameworks/YTweaks.dylib",
+      "cpu": "0x100000c",
+      "filetype": 6,
+      "cryptid": [
+        0
+      ],
+      "signature_load_command": [
+        88720,
+        1680
+      ],
+      "entitlements_xml": null
+    },
+    {
+      "path": "Payload/YouTube.app/Frameworks/Gonerino.dylib",
+      "cpu": "0x100000c",
+      "filetype": 6,
+      "cryptid": [
+        0
+      ],
+      "signature_load_command": [
+        122144,
+        2112
+      ],
+      "entitlements_xml": null
+    },
+    {
+      "path": "Payload/YouTube.app/Frameworks/YouTubeDislikesReturn.dylib",
+      "cpu": "0x100000c",
+      "filetype": 6,
+      "cryptid": [
+        0
+      ],
+      "signature_load_command": [
+        89008,
+        1728
+      ],
+      "entitlements_xml": null
+    },
+    {
+      "path": "Payload/YouTube.app/Frameworks/YouQuality.dylib",
+      "cpu": "0x100000c",
+      "filetype": 6,
+      "cryptid": [
+        0
+      ],
+      "signature_load_command": [
+        51472,
+        1232
+      ],
+      "entitlements_xml": null
+    }
+  ],
+  "fat_macho_binaries": [
+    {
+      "path": "Payload/YouTube.app/Frameworks/LowContrastMode.dylib",
+      "slices": [
+        {
+          "cpu": "0x100000c",
+          "subtype": 0,
+          "offset": 16384,
+          "size": 86528,
+          "header_magic": "cffaedfe"
+        },
+        {
+          "cpu": "0x100000c",
+          "subtype": 2147483650,
+          "offset": 114688,
+          "size": 86544,
+          "header_magic": "cffaedfe"
+        }
+      ],
+      "status": "slice load commands not reviewed"
+    }
+  ]
+}

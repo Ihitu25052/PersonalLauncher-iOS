@@ -1,0 +1,35 @@
+[
+  {
+    "file": "TetherCam-unsigned.ipa",
+    "bundle_id": "local.master.TetherCam",
+    "sha256": "340214589becdebf7c06ece3dac437344369f6b694b6e919c368f99cef3f391c",
+    "filetype": 2,
+    "cpu": "0x100000c",
+    "encryption": "no active encryption flag in inspected header",
+    "framework_entries": 0,
+    "extensions": 0,
+    "status": "NOT_EXECUTED"
+  },
+  {
+    "file": "Translate-unsigned.ipa",
+    "bundle_id": "com.psychologytest.offline",
+    "sha256": "9f3ee8481cbe93432f78ec62f01202960e3c423f3fcd468d6ec6ba0ff7c0b825",
+    "filetype": 2,
+    "cpu": "0x100000c",
+    "encryption": "no active encryption flag in inspected header",
+    "framework_entries": 0,
+    "extensions": 0,
+    "status": "NOT_EXECUTED"
+  },
+  {
+    "file": "YTPlusM_21.18.4_5.2.1.updated.ipa",
+    "bundle_id": "com.google.ios.youtube",
+    "sha256": "06bf5aadcc0f1b20a2070babc1796a841bf129422434cbd61b3e03fdd3e6c8aa",
+    "filetype": 2,
+    "cpu": "0x100000c",
+    "encryption": "no active encryption flag in inspected header",
+    "framework_entries": 15,
+    "extensions": 1,
+    "status": "NOT_EXECUTED"
+  }
+]

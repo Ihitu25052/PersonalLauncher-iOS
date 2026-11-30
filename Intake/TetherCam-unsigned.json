@@ -1,0 +1,76 @@
+{
+  "file": "TetherCam-unsigned.ipa",
+  "sha256": "340214589becdebf7c06ece3dac437344369f6b694b6e919c368f99cef3f391c",
+  "bundle_id": "local.master.TetherCam",
+  "display_name": "TetherCam",
+  "version": "0.3.3",
+  "minimum_ios": "16.0",
+  "executable": "TetherCam",
+  "header": {
+    "format": "Mach-O64",
+    "cpu": "0x100000c",
+    "filetype": 2,
+    "encryption": "no active encryption flag in inspected header",
+    "linked_libraries": [
+      "/System/Library/Frameworks/Foundation.framework/Foundation",
+      "/usr/lib/libobjc.A.dylib",
+      "/usr/lib/libSystem.B.dylib",
+      "/System/Library/Frameworks/AVFoundation.framework/AVFoundation",
+      "/System/Library/Frameworks/Combine.framework/Combine",
+      "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+      "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+      "/System/Library/Frameworks/PhotosUI.framework/PhotosUI",
+      "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+      "/System/Library/Frameworks/UIKit.framework/UIKit",
+      "/usr/lib/swift/libswiftAVFoundation.dylib",
+      "/usr/lib/swift/libswiftCore.dylib",
+      "/usr/lib/swift/libswiftCoreAudio.dylib",
+      "/usr/lib/swift/libswiftCoreFoundation.dylib",
+      "/usr/lib/swift/libswiftCoreImage.dylib",
+      "/usr/lib/swift/libswiftCoreLocation.dylib",
+      "/usr/lib/swift/libswiftCoreMIDI.dylib",
+      "/usr/lib/swift/libswiftCoreMedia.dylib",
+      "/usr/lib/swift/libswiftDarwin.dylib",
+      "/usr/lib/swift/libswiftDataDetection.dylib",
+      "/usr/lib/swift/libswiftDispatch.dylib",
+      "/usr/lib/swift/libswiftMetal.dylib",
+      "/usr/lib/swift/libswiftOSLog.dylib",
+      "/usr/lib/swift/libswiftObjectiveC.dylib",
+      "/usr/lib/swift/libswiftQuartzCore.dylib",
+      "/usr/lib/swift/libswiftSpatial.dylib",
+      "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+      "/usr/lib/swift/libswiftXPC.dylib",
+      "/usr/lib/swift/libswift_Concurrency.dylib",
+      "/usr/lib/swift/libswiftos.dylib",
+      "/usr/lib/swift/libswiftsimd.dylib",
+      "/usr/lib/swift/libswiftPhotosUI.dylib",
+      "/usr/lib/swift/libswiftUIKit.dylib"
+    ]
+  },
+  "extensions": [],
+  "framework_paths": [],
+  "usage_description_keys": [
+    "NSCameraUsageDescription",
+    "NSLocalNetworkUsageDescription"
+  ],
+  "flags": [],
+  "status": "STATIC_INTAKE_ONLY_NOT_CLEARED_FOR_EXECUTION",
+  "limitations": "ZIP CRC, metadata, thin Mach-O load commands and embedded XML entitlements only. Not a verified signature, full source review, malware clearance, network audit or runtime test. No execution or modification.",
+  "archive_bytes": 1724321,
+  "uncompressed_bytes": 2931850,
+  "archive_entries": 8,
+  "crc_bad_entry": null,
+  "embedded_provisioning_profiles": [],
+  "macho64_binaries": [
+    {
+      "path": "Payload/TetherCam.app/TetherCam",
+      "cpu": "0x100000c",
+      "filetype": 2,
+      "cryptid": [
+        0
+      ],
+      "signature_load_command": null,
+      "entitlements_xml": null
+    }
+  ]
+}

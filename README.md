@@ -1,0 +1,5 @@
+# PersonalLauncher iOS — V0.3 Runtime Probe
+
+Selected design: runtime route, no source recovery. Build on GitHub Actions (macOS), sign/install/refresh on Windows with Sideloadly. This package tests native framework loading and A/B persistence, NOT actual standalone IPA execution. No external apps or Apple credentials included. Read `Docs/RUNTIME_V03.md` first for exact instructions and stop conditions. `Docs/INTAKE.md` and `Intake/runtime-preflight.json` record the original three IPAs. Previous documents are historical when inconsistent with V0.3.
+
+Build: `bash Scripts/build.sh A` or `B` on macOS with Xcode. GitHub workflow: `Build unsigned Runtime Probe`, choose A then B. On Windows use GitHub Desktop to publish the extracted repository privately (see Docs/GITHUB.md). Build not executed on this Linux host. Offline tests: `bash Scripts/test_runtime_host.sh`, `swiftc Launcher/Store.swift Tests/main.swift -o /tmp/store-test && /tmp/store-test`, `python3 -m unittest discover -s Tests -p 'test_*.py'`.
