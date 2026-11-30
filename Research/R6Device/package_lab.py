@@ -44,21 +44,32 @@ def candidate(path,meta):
 def package(host,inputs,output,report):
     if output.exists(): raise ValueError('output already exists')
     guests=[candidate(inputs/m[1],m) for m in CANDIDATES]
+    # Translate uses the main bundle for resource lookup. Keep the framework
+    # resource and add an exact, collision-checked copy to the lab root.
+    database=guests[0][2]['questions.json']
+    records=json.loads(database)
+    if not isinstance(records,list) or len(records)!=1012 or any(not isinstance(r,dict) or not {'id','question','answer'}<=r.keys() for r in records):
+        raise ValueError('unexpected Translate database structure')
     tmp=output.with_suffix('.partial'); output.parent.mkdir(parents=True,exist_ok=True)
     try:
         with zipfile.ZipFile(host) as src, zipfile.ZipFile(tmp,'w') as dst:
             entries(src)
             if plistlib.loads(src.read(HOST+'Info.plist'))['CFBundleIdentifier']!=HOST_ID or HOST+'PersonalLauncherLab' not in src.namelist(): raise ValueError('not disposable host')
             if set(i.filename for i in src.infolist() if not i.is_dir())!={HOST+'Info.plist',HOST+'PersonalLauncherLab'}: raise ValueError('unexpected host files')
+            if HOST+'questions.json' in src.namelist(): raise ValueError('resource collision')
             for i in src.infolist(): dst.writestr(i,src.read(i))
+            put(dst,HOST+'questions.json',database)
             for name,binary,resources,info,manifest in guests:
                 base=HOST+'Frameworks/'+name+'.framework/'
                 put(dst,base+name,binary,True); put(dst,base+'Info.plist',plistlib.dumps(info)); put(dst,base+'GuestEntry.plist',plistlib.dumps(manifest))
                 for n,b in resources.items(): put(dst,base+n,b)
-        with zipfile.ZipFile(tmp) as z: entries(z)
+        with zipfile.ZipFile(tmp) as z:
+            entries(z)
+            if z.read(HOST+'questions.json')!=database or z.read(HOST+'Frameworks/PLTranslateCandidate.framework/questions.json')!=database:
+                raise ValueError('Translate database verification failed')
         tmp.replace(output)
     finally:
         if tmp.exists(): tmp.unlink()
-    report.write_text(json.dumps({'scope':'local packaging only; unsigned, not executed','host':HOST_ID,'host_sha256':digest(host.read_bytes()),'output_sha256':digest(output.read_bytes()),'guests':[g[4] for g in guests],'youtube_plus':'BLOCKED'},indent=2)+'\n',encoding='utf-8')
+    report.write_text(json.dumps({'scope':'local packaging only; unsigned, not executed','host':HOST_ID,'host_sha256':digest(host.read_bytes()),'output_sha256':digest(output.read_bytes()),'guests':[g[4] for g in guests],'translate_resource':{'path':HOST+'questions.json','sha256':digest(database),'record_count':len(records),'framework_copy_verified':True},'youtube_plus':'BLOCKED'},indent=2)+'\n',encoding='utf-8')
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--host',type=Path,required=True);p.add_argument('--inputs',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--report',type=Path,required=True);a=p.parse_args();package(a.host,a.inputs,a.output,a.report)
