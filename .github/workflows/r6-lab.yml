@@ -1,0 +1,30 @@
+name: R6 Lab host
+run-name: R6 Lab host - ${{ inputs.deployment_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      deployment_id:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Regression tests
+        run: python3 -m unittest discover -s Tests -p 'test_*.py'
+      - name: Build disposable host only (no guest IPA)
+        run: bash Research/R6Device/build_lab.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: PersonalLauncher-R6Lab-host
+          path: |
+            build/PersonalLauncher-R6Lab-host-unsigned.ipa
+            build/PersonalLauncher-R6Lab-host-unsigned.ipa.sha256
+          if-no-files-found: error
+          retention-days: 7

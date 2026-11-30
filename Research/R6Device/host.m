@@ -1,0 +1,115 @@
+// Disposable guest experiment. No production store, no account, no identity hooks.
+#import <UIKit/UIKit.h>
+#import <mach-o/dyld.h>
+#import <mach-o/loader.h>
+#import <dlfcn.h>
+#import <stdlib.h>
+#import <string.h>
+#import <limits.h>
+
+static NSString *const HostID = @"com.personal.launcher.r6lab";
+static NSString *statePath(NSString *name) {
+    NSString *root = [NSHomeDirectory() stringByAppendingPathComponent:@"Documents"];
+    [[NSFileManager defaultManager] createDirectoryAtPath:root withIntermediateDirectories:YES attributes:nil error:nil];
+    return [root stringByAppendingPathComponent:name];
+}
+static BOOL writeState(NSString *name, NSString *value) {
+    return [value writeToFile:statePath(name) atomically:YES encoding:NSUTF8StringEncoding error:nil];
+}
+static NSString *readState(NSString *name) {
+    return [NSString stringWithContentsOfFile:statePath(name) encoding:NSUTF8StringEncoding error:nil];
+}
+static BOOL isLab(void) {
+    NSString *bid = NSBundle.mainBundle.bundleIdentifier ?: @"";
+    return [bid isEqualToString:HostID] || [bid hasPrefix:[HostID stringByAppendingString:@"."]];
+}
+static BOOL runGuest(NSString *route, int argc, char **argv) {
+    NSArray *parts = [route componentsSeparatedByString:@":"];
+    if (!isLab() || parts.count != 2 || ![@[@"Translate",@"TetherCam"] containsObject:parts[0]] || ![@[@"load",@"entry"] containsObject:parts[1]]) { writeState(@"R6-last.txt", @"BLOCKED: invalid route or host ID"); return NO; }
+    NSString *guest = parts[0];
+    NSString *name = [guest isEqualToString:@"Translate"] ? @"PLTranslateCandidate" : @"PLTetherCandidate";
+    NSURL *framework = [NSBundle.mainBundle.privateFrameworksURL URLByAppendingPathComponent:[name stringByAppendingString:@".framework"] isDirectory:YES];
+    NSString *path = [[framework URLByAppendingPathComponent:name] path];
+    NSDictionary *metadata = [NSDictionary dictionaryWithContentsOfURL:[framework URLByAppendingPathComponent:@"GuestEntry.plist"]];
+    if (![metadata[@"guest"] isEqual:guest] || ![metadata[@"entry_offset"] isKindOfClass:NSNumber.class]) { writeState(@"R6-last.txt",@"FAIL: missing guest metadata"); return NO; }
+    uint64_t off = [metadata[@"entry_offset"] unsignedLongLongValue];
+    if (!writeState(@"R6-last.txt",[NSString stringWithFormat:@"%@ %@: before dlopen", guest, parts[1]])) return NO;
+    void *h = dlopen(path.fileSystemRepresentation, RTLD_NOW|RTLD_LOCAL);
+    if (!h) { const char *err=dlerror(); writeState(@"R6-last.txt",[NSString stringWithFormat:@"%@ FAIL dlopen: %s", guest,err?:"unknown"]); return NO; }
+    if (!writeState(@"R6-last.txt",[NSString stringWithFormat:@"%@ PASS dlopen; checking image",guest])) return NO;
+    const struct mach_header_64 *m = NULL;
+    char expected[PATH_MAX], actual[PATH_MAX];
+    if (realpath(path.fileSystemRepresentation,expected)) {
+        for (uint32_t i=0;i<_dyld_image_count();i++) {
+            const char *p = _dyld_get_image_name(i);
+            if (p && realpath(p,actual) && !strcmp(expected,actual)) { m=(const void*)_dyld_get_image_header(i); break; }
+        }
+    }
+    BOOL valid=NO;
+    if(m && m->magic==MH_MAGIC_64 && m->filetype==MH_DYLIB && m->ncmds<=4096 && m->sizeofcmds<=1048576 && off%4==0) {
+        const unsigned char *p=(const unsigned char*)(m+1), *end=p+m->sizeofcmds;
+        for(uint32_t i=0;i<m->ncmds;i++) {
+            if(end-p<8) { valid=NO; break; }
+            const struct load_command *lc=(const void*)p;
+            if(lc->cmdsize<8 || lc->cmdsize>(size_t)(end-p)) { valid=NO; break; }
+            if(lc->cmd==LC_SEGMENT_64 && lc->cmdsize>=sizeof(struct segment_command_64)) {
+                const struct segment_command_64 *s=(const void*)p;
+                if(!strncmp(s->segname,"__TEXT",16) && s->fileoff==0 && (s->initprot&4) && off>=sizeof(*m)+m->sizeofcmds && off<s->filesize && off<s->vmsize) valid=YES;
+            }
+            p+=lc->cmdsize;
+        }
+        if(p!=end) valid=NO;
+    }
+    if(!valid) { writeState(@"R6-last.txt",[NSString stringWithFormat:@"%@ FAIL entry range",guest]); return NO; }
+    if([parts[1] isEqualToString:@"load"]) { writeState(@"R6-last.txt",[NSString stringWithFormat:@"%@ PASS dlopen and entry range. UI NOT TESTED. Close lab completely before another trial.",guest]); return NO; }
+    if(!writeState(@"R6-last.txt",[NSString stringWithFormat:@"%@ ENTRY STARTED; no completion claim. If crash, reopen lab.",guest])) return NO;
+    int (*entry)(int,char**)=(void*)((uintptr_t)m+off);
+    int result=entry(argc,argv);
+    writeState(@"R6-last.txt",[NSString stringWithFormat:@"%@ entry returned %d (UI not verified)",guest,result]);
+    return YES; // Never initialize a second UIApplication after entry returns.
+}
+@interface LabController : UIViewController
+@property(nonatomic,strong) UILabel *status;
+@end
+@implementation LabController
+- (void)viewDidLoad {
+    [super viewDidLoad]; self.view.backgroundColor=UIColor.systemBackgroundColor;
+    UIStackView *stack=[[UIStackView alloc] init]; stack.axis=UILayoutConstraintAxisVertical; stack.spacing=14; stack.translatesAutoresizingMaskIntoConstraints=NO;
+    [self.view addSubview:stack]; [NSLayoutConstraint activateConstraints:@[[stack.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor constant:20],[stack.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor constant:20],[stack.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor constant:-20]]];
+    UILabel *title=[UILabel new]; title.text=@"R6 LAB — disposable host"; title.font=[UIFont preferredFontForTextStyle:UIFontTextStyleTitle2]; title.numberOfLines=0; [stack addArrangedSubview:title];
+    self.status=[UILabel new]; self.status.numberOfLines=0; self.status.text=readState(@"R6-last.txt") ?: @"No trial yet"; [stack addArrangedSubview:self.status];
+    UILabel *warning=[UILabel new]; warning.numberOfLines=0; warning.text=@"Offline only. No account, no sensitive files, no camera or network permission. Each trial requires force-close and reopen. Guest code shares the lab sandbox; no isolation claim."; [stack addArrangedSubview:warning];
+    for(NSString *route in @[@"Translate:load",@"Translate:entry",@"TetherCam:load",@"TetherCam:entry"]) {
+        UIButton *b=[UIButton buttonWithType:UIButtonTypeSystem]; [b setTitle:route forState:UIControlStateNormal]; b.accessibilityIdentifier=route; [b addTarget:self action:@selector(arm:) forControlEvents:UIControlEventTouchUpInside]; [stack addArrangedSubview:b];
+    }
+    UIButton *cancel=[UIButton buttonWithType:UIButtonTypeSystem]; [cancel setTitle:@"Cancel pending trial" forState:UIControlStateNormal]; [cancel addTarget:self action:@selector(cancel) forControlEvents:UIControlEventTouchUpInside]; [stack addArrangedSubview:cancel];
+}
+- (void)arm:(UIButton*)sender {
+    NSString *route=sender.accessibilityIdentifier;
+    UIAlertController *a=[UIAlertController alertControllerWithTitle:@"Arm next cold launch?" message:@"Use only offline and without personal data. Close this lab in app switcher then reopen." preferredStyle:UIAlertControllerStyleAlert];
+    [a addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [a addAction:[UIAlertAction actionWithTitle:@"Arm" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action){ self.status.text=writeState(@"R6-route.txt",route)?[NSString stringWithFormat:@"Armed: %@. Force-close lab and reopen.",route]:@"FAIL writing route"; }]]; [self presentViewController:a animated:YES completion:nil];
+}
+- (void)cancel { [[NSFileManager defaultManager] removeItemAtPath:statePath(@"R6-route.txt") error:nil]; self.status.text=@"Pending trial cancelled"; }
+@end
+@interface LabDelegate : UIResponder<UIApplicationDelegate>
+@property(nonatomic,strong) UIWindow *window;
+@end
+@implementation LabDelegate
+- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)options { self.window=[[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds]; self.window.rootViewController=[LabController new]; [self.window makeKeyAndVisible]; return YES; }
+@end
+int main(int argc,char **argv) {
+    @autoreleasepool {
+        if(!isLab()) return 2;
+        NSString *route=readState(@"R6-route.txt");
+        if(route) {
+            // Consume before running: a crash never automatically retries.
+            if([[NSFileManager defaultManager] removeItemAtPath:statePath(@"R6-route.txt") error:nil]) {
+                if(runGuest(route,argc,argv)) return 0;
+                // A failed/finished load still has initializers in this process. Do not initialize host UIKit in it.
+                return 0;
+            }
+        }
+        return UIApplicationMain(argc,argv,nil,NSStringFromClass(LabDelegate.class));
+    }
+}
