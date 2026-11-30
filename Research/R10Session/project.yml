@@ -14,14 +14,35 @@ targets:
     platform: iOS
     sources:
       - App
+    dependencies:
+      - target: PLQuickWidgets
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.personal.launcher.sessionlab
-        MARKETING_VERSION: "0.4.103"
-        CURRENT_PROJECT_VERSION: "2"
+        MARKETING_VERSION: "0.4.104"
+        CURRENT_PROJECT_VERSION: "3"
         INFOPLIST_FILE: Info.plist
         GENERATE_INFOPLIST_FILE: NO
         TARGETED_DEVICE_FAMILY: "1"
         SUPPORTS_MACCATALYST: NO
     scheme:
       testTargets: []
+  PLQuickWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widgets
+        excludes:
+          - Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.personal.launcher.sessionlab.widgets
+        MARKETING_VERSION: "0.4.104"
+        CURRENT_PROJECT_VERSION: "3"
+        INFOPLIST_FILE: Widgets/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
