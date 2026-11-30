@@ -1,0 +1,13 @@
+# R5 — cold-start UIKit application lifecycle gate
+Baseline: R4Fix commit `2edc862372a2ed6b18e1f8863df73c1bf53ff19e`, GitHub run 46481580887; user screenshots show both UIKit views Ready, expected framework path and marker PASS, signed bundle ID differs, counters 2/1. Backup contains A/B/C 5/10/15 and the original notes plus r4-ui-a=2, r4-ui-b=1.
+
+## Design and boundaries
+A fixed, self-authored UIKit executable is compiled, converted using the previously tested fixture-only converter and normally signed with the host. A one-shot local marker is written to Application Support/PLBoot, outside the existing PersistentData root. On a new process startup the marker is consumed before loading the known signed framework. Its explicit prepare function checks its resource and bundle marker/path; the exported lifecycle function invokes UIApplicationMain once, on the main thread, with the original argc/argv. Default mode still invokes SwiftUI App.main. No second UIKit startup, arbitrary guest code/path, private API hooks, network, permission changes, signature bypass, or programmatic termination. Return by force-closing and reopening; a consumed marker cannot trigger a crash loop. Legacy AppDelegate lifecycle only; iOS 18 supports it but it is deprecated for future systems. A scene-based fixture and general guest lifecycle are still required. This is not a separate app identity, process or sandbox.
+
+Apple references: https://developer.apple.com/documentation/uikit/about-the-app-launch-sequence ; https://developer.apple.com/documentation/uikit/managing-your-app-s-life-cycle .
+
+## Device gate (after CI review)
+1. Export existing JSON to Files; install R5 over R4Fix with the same Sideloadly account and settings, never delete old app. Open Launcher normally, verify older probes/data as available.
+2. Tap Prepare R5 Cold Launch, dismiss the alert, close Launcher via app switcher and open the same icon. Expected R5 UIKit cold launch, didFinishLaunching, resource R5_RESOURCE_OK, viewDidAppear >=1, active >=1, Ready. If black screen/crash, close and reopen once to return to host; send screenshot/log and stop. No reset.
+3. Increase counter three times. Go Home and return without force-closing; expect foreground/background callbacks and counter retained. Close completely and reopen: host should return automatically. Re-arm, cold-open again; counter remains 3. Close and reopen host, export JSON. Expect original five records unchanged and r5-cold=3, note=r5-cold. Save evidence externally.
+4. Cold-start routing, legacy UIKit delegate, and data are separate criteria. No claim about real IPA execution, arbitrary bundle identity, secure sandbox, or seven-day refresh.

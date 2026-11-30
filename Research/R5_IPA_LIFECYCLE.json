@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "scope": "Read-only Info.plist and ZIP entries, not runtime evidence",
+  "guests": [
+    {
+      "file": "TetherCam-unsigned.ipa",
+      "sha256": "340214589becdebf7c06ece3dac437344369f6b694b6e919c368f99cef3f391c",
+      "bundle_id": "local.master.TetherCam",
+      "version": "0.3.3",
+      "minimum_ios": "16.0",
+      "scene_manifest_present": false,
+      "scene_manifest": null,
+      "background_modes": [],
+      "privacy_keys": [
+        "NSCameraUsageDescription",
+        "NSLocalNetworkUsageDescription"
+      ],
+      "extension_count": 0,
+      "execution": "BLOCKED: general guest lifecycle, resources, entitlements, sandbox and review not validated"
+    },
+    {
+      "file": "Translate-unsigned.ipa",
+      "sha256": "9f3ee8481cbe93432f78ec62f01202960e3c423f3fcd468d6ec6ba0ff7c0b825",
+      "bundle_id": "com.psychologytest.offline",
+      "version": "2.1.0",
+      "minimum_ios": "18.0",
+      "scene_manifest_present": true,
+      "scene_manifest": {
+        "UIApplicationSupportsMultipleScenes": true,
+        "UISceneConfigurations": {}
+      },
+      "background_modes": [],
+      "privacy_keys": [],
+      "extension_count": 0,
+      "execution": "BLOCKED: general guest lifecycle, resources, entitlements, sandbox and review not validated"
+    },
+    {
+      "file": "YTPlusM_21.18.4_5.2.1.updated.ipa",
+      "sha256": "06bf5aadcc0f1b20a2070babc1796a841bf129422434cbd61b3e03fdd3e6c8aa",
+      "bundle_id": "com.google.ios.youtube",
+      "version": "21.18.4",
+      "minimum_ios": "16.0",
+      "scene_manifest_present": false,
+      "scene_manifest": null,
+      "background_modes": [
+        "remote-notification",
+        "audio",
+        "fetch",
+        "processing"
+      ],
+      "privacy_keys": [
+        "NSAppleMusicUsageDescription",
+        "NSBluetoothPeripheralUsageDescription",
+        "NSCameraUsageDescription",
+        "NSContactsUsageDescription",
+        "NSLocalNetworkUsageDescription",
+        "NSLocationWhenInUseUsageDescription",
+        "NSMicrophoneUsageDescription",
+        "NSPhotoLibraryUsageDescription",
+        "NSUserTrackingUsageDescription"
+      ],
+      "extension_count": 1,
+      "execution": "BLOCKED: general guest lifecycle, resources, entitlements, sandbox and review not validated"
+    }
+  ]
+}

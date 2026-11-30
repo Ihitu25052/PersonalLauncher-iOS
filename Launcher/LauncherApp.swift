@@ -19,7 +19,14 @@ struct IntakeEntry: Decodable, Identifiable {
     let reason: String
 }
 
-@main struct LauncherApp: App {
+// Choose exactly one app lifecycle before SwiftUI or UIKit creates UIApplication.
+@main struct PLMain {
+    @MainActor static func main() {
+        if R5Boot.tryLaunch() { return }
+        LauncherApp.main()
+    }
+}
+struct LauncherApp: App {
     var body: some Scene { WindowGroup { HomeView() } }
 }
 struct HomeView: View {
@@ -79,6 +86,22 @@ struct HomeView: View {
                         Button("Mở R4 UI A") { selectedR4 = R4Selection(id: "r4-ui-a") }
                         Button("Mở R4 UI B") { selectedR4 = R4Selection(id: "r4-ui-b") }
                         Text("Hai phiên UIKit của executable mẫu chuyển đổi; không phải hai tiến trình iOS độc lập.").font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                if R5Boot.available {
+                    Section("R5 — khởi động lạnh UIKit") {
+                        Button("Chuẩn bị R5 Cold Launch") {
+                            do {
+                                try R5Boot.route.arm()
+                                message = "Đã đặt yêu cầu một lần. Đóng hoàn toàn Launcher trong đa nhiệm rồi mở lại biểu tượng Launcher."
+                            } catch { message = error.localizedDescription }
+                        }
+                        Button("Hủy yêu cầu R5") {
+                            do { try R5Boot.route.cancel(); message = "Đã hủy." }
+                            catch { message = error.localizedDescription }
+                        }
+                        if let result = R5Boot.lastMessage { Text(result).font(.footnote).textSelection(.enabled) }
+                        Text("Chỉ thử executable UIKit tự viết; lần mở sau trở về Launcher. Không chạy IPA thật.").font(.footnote).foregroundStyle(.secondary)
                     }
                 }
                 Section("Dữ liệu") {
@@ -215,4 +238,42 @@ struct R4FixtureView: UIViewControllerRepresentable {
         catch { return UIHostingController(rootView: Text("FAIL R4: \(error.localizedDescription)").padding().textSelection(.enabled)) }
     }
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+}
+
+// Fixed self-authored framework. No guest-controlled path, global bundle patch,
+// second UIApplicationMain, extra entitlement, or dynamic download.
+@MainActor enum R5Boot {
+    static var lastMessage: String?
+    private static var support: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+    }
+    static var route: R5Route { R5Route(root: support.appendingPathComponent("PLBoot", isDirectory: true)) }
+    private static var binary: URL? {
+        Bundle.main.privateFrameworksURL?.appendingPathComponent("PLColdProbe.framework/PLColdProbe")
+    }
+    static var available: Bool { binary.map { FileManager.default.fileExists(atPath: $0.path) } ?? false }
+    static func tryLaunch() -> Bool {
+        do {
+            guard try route.consume() else { return false }
+            guard let binary, let h = dlopen(binary.path, RTLD_NOW | RTLD_LOCAL) else {
+                lastMessage = "FAIL R5 load: " + (dlerror().map { String(cString: $0) } ?? "missing framework")
+                return false
+            }
+            // Never unload Objective-C classes once the image is loaded.
+            guard let marker = dlsym(h, "pl_r5_marker"), let prepare = dlsym(h, "pl_r5_prepare"), let start = dlsym(h, "pl_r5_start") else {
+                lastMessage = "FAIL R5 symbols"; return false
+            }
+            let check = unsafeBitCast(marker, to: (@convention(c) () -> Int32).self)
+            guard check() == 0x5235 else { lastMessage = "FAIL R5 marker"; return false }
+            let store = PersistentStore(root: support.appendingPathComponent("PersistentData", isDirectory: true))
+            let path = try store.location("r5-cold").path
+            let setup = unsafeBitCast(prepare, to: (@convention(c) (UnsafePointer<CChar>) -> Int32).self)
+            let status = path.withCString { setup($0) }
+            guard status == 0 else { lastMessage = "FAIL R5 prepare: \(status)"; return false }
+            let run = unsafeBitCast(start, to: (@convention(c) (Int32, UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>) -> Int32).self)
+            _ = run(CommandLine.argc, CommandLine.unsafeArgv)
+            // UIApplicationMain normally never returns. Do not start SwiftUI if it does.
+            return true
+        } catch { lastMessage = "FAIL R5 route: \(error.localizedDescription)"; return false }
+    }
 }
