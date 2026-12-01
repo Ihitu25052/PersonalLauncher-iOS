@@ -197,6 +197,13 @@ public struct SearchIndex {
         while let id = stack.popLast() { if seen.insert(id).inserted { stack.append(contentsOf: childMap[id,default:[]]) } }; return seen
     }
     public func children(_ scope: String, language: String) -> [Node] { childMap[scope,default:[]].compactMap{nodes[$0]}.sorted{ $0.title(language).localizedStandardCompare($1.title(language)) == .orderedAscending } }
+    /// Exclude entries already shown in a container's Contents, retaining all other links.
+    public func relatedIDs(for node: Node) -> Set<String> {
+        var ids = Set(node.relations.map(\.targetId) + node.parentIds)
+        ids.remove(node.id)
+        if node.type.isContainer { ids.subtract(childMap[node.id, default: []]) }
+        return ids.filter { nodes[$0] != nil }
+    }
     public func practiceIDs(kinds: Set<NodeKind>? = nil, includeDescendants: Bool = true) -> Set<String> {
         let roots = nodes.values.filter { kinds?.contains($0.type) ?? $0.type.isPractice }
         var ids = Set(roots.map(\.id))
