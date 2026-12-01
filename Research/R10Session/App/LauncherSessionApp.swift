@@ -14,40 +14,44 @@ struct LauncherSessionApp: App {
     var body: some Scene { WindowGroup { SessionRoot() } }
 }
 
+@MainActor
 struct SessionRoot: View {
-    @State private var state = PLSessionState()
+    @State private var state = PLSessionState(registry: PLAdditionalAdapters.registry)
     @State private var controlAnchor = CGPoint(x: 0, y: 0.08)
     @GestureState private var dragOffset = CGSize.zero
     @State private var switcherOpen = false
+    @AppStorage("pl.netherlibrary.theme") private var netherTheme = "system"
+    private var activeColorScheme: ColorScheme? {
+        guard state.selected == PLAppEntry.netherLibrary.id else { return .dark }
+        switch netherTheme { case "dark": return .dark; case "light": return .light; default: return nil }
+    }
     var body: some View {
         ZStack {
-            if state.mounted.contains(.translate) {
-                ContentView()
-                    .environment(\.plSessionVisible, state.selected == .translate)
-                    .opacity(state.selected == .translate ? 1 : 0)
-                    .allowsHitTesting(state.selected == .translate)
-                    .accessibilityHidden(state.selected != .translate)
-                    .zIndex(state.selected == .translate ? 1 : 0)
-            }
-            if state.mounted.contains(.tethercam) {
-                CameraScreen()
-                    .environment(\.plSessionVisible, state.selected == .tethercam)
-                    .opacity(state.selected == .tethercam ? 1 : 0)
-                    .allowsHitTesting(state.selected == .tethercam)
-                    .accessibilityHidden(state.selected != .tethercam)
-                    .zIndex(state.selected == .tethercam ? 1 : 0)
+            ForEach(state.registry.entries) { app in
+                if state.mounted.contains(app.id) {
+                    mountedApp(app.adapter)
+                        .environment(\.plSessionVisible, state.selected == app.id)
+                        .opacity(state.selected == app.id ? 1 : 0)
+                        .allowsHitTesting(state.selected == app.id)
+                        .accessibilityHidden(state.selected != app.id)
+                        .zIndex(state.selected == app.id ? 1 : 0)
+                }
             }
             if state.selected == nil {
                 VStack(spacing: 16) {
                     Text("PL Session Lab").font(.title.bold())
-                    Text("R10.3 • retained sessions").foregroundStyle(.secondary)
-                    Button { select(.translate) } label: { Label("Translate", systemImage: "character.bubble").frame(maxWidth: .infinity) }
-                        .buttonStyle(.borderedProminent)
-                    Button { select(.tethercam) } label: { Label("TetherCam", systemImage: "camera").frame(maxWidth: .infinity) }
-                        .buttonStyle(.borderedProminent)
-                    Text("Select an app. Both remain mounted after first opening.").multilineTextAlignment(.center)
-                    Button("Copy Translate URL") { UIPasteboard.general.string = "pllauncher-session://open/translate" }
-                    Button("Copy TetherCam URL") { UIPasteboard.general.string = "pllauncher-session://open/tethercam" }
+                    Text("R11C • retained sessions").foregroundStyle(.secondary)
+                    ForEach(state.registry.entries) { app in
+                        Button { select(app.id) } label: { Label(app.title, systemImage: app.symbol).frame(maxWidth: .infinity) }
+                            .buttonStyle(.borderedProminent)
+                        HStack {
+                            Button("Copy \(app.title) URL") { UIPasteboard.general.string = app.shortcutURL.absoluteString }
+                            if let image = UIImage(named: app.iconAsset) {
+                                ShareLink(item: Image(uiImage: image), preview: SharePreview(app.title, image: Image(uiImage: image))) { Label("Icon", systemImage: "square.and.arrow.up") }
+                            }
+                        }.font(.caption)
+                    }
+                    Text("Select an app. Apps remain mounted after first opening.").multilineTextAlignment(.center)
                     Text("Experimental. Do not use important files.").font(.caption).foregroundStyle(.secondary)
                 }.padding().frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.black).zIndex(2)
             }
@@ -82,8 +86,9 @@ struct SessionRoot: View {
                     .popover(isPresented: $switcherOpen, attachmentAnchor: .rect(.bounds), arrowEdge: controlAnchor.x == 0 ? .leading : .trailing) {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Switch app").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                            appChoice(.translate, title: "Translate", symbol: "character.bubble")
-                            appChoice(.tethercam, title: "TetherCam", symbol: "camera")
+                            ForEach(state.registry.entries) { app in
+                                appChoice(app.id, title: app.title, symbol: app.symbol)
+                            }
                             Divider()
                             Button { switcherOpen = false; state.showMenu() } label: {
                                 Label("Launcher menu", systemImage: "square.grid.2x2")
@@ -99,8 +104,16 @@ struct SessionRoot: View {
                 .coordinateSpace(name: "PLFloatingArea")
             }
         }
-        .preferredColorScheme(.dark)
-        .onOpenURL { url in if let id = PLSessionState.route(url) { select(id) } }
+        .preferredColorScheme(activeColorScheme)
+        .onOpenURL { url in if let id = state.registry.route(url) { select(id) } }
+    }
+
+    @ViewBuilder private func mountedApp(_ adapter: PLAdapter) -> some View {
+        switch adapter {
+        case .translate: ContentView()
+        case .tethercam: CameraScreen()
+        default: PLAdditionalAdapters.view(adapter)
+        }
     }
 
     private func select(_ id: PLSession) {

@@ -15,7 +15,7 @@ jobs:
         run: |
           set -euo pipefail
           xcodebuild -version
-          swiftc App/SessionState.swift Tests/main.swift -o "$RUNNER_TEMP/session-test"
+          swiftc App/SessionState.swift App/PLDataStore.swift Tests/main.swift -o "$RUNNER_TEMP/session-test"
           "$RUNNER_TEMP/session-test"
           command -v xcodegen || brew install xcodegen
           xcodegen generate
