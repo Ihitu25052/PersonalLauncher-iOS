@@ -71,7 +71,7 @@ struct SessionRoot: View {
     private func edgeSwitcher(in size: CGSize) -> some View {
         let anchor = PLEdgeSwitcherLayout.draggedAnchor(in: size,
             from: controlAnchor, translation: dragOffset)
-        let open = switcherOpen && dragOffset == .zero
+        let open = switcherOpen
         let layout = PLEdgeSwitcherLayout(in: size, anchor: anchor,
             open: open, appCount: state.registry.entries.count)
         return ZStack {
@@ -107,32 +107,63 @@ struct SessionRoot: View {
                 .zIndex(1)
             }
 
-            Button { switcherOpen.toggle() } label: {
-                Image(systemName: layout.chevron)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.primary)
-                    .frame(width: layout.tagWidth, height: layout.tagHeight)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 9))
-                    .overlay { RoundedRectangle(cornerRadius: 9).strokeBorder(Color.primary.opacity(0.18), lineWidth: 1) }
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(open ? "Close app switcher" : "Open app switcher")
-            .accessibilityHint("Drag along either screen edge to move the tab.")
-            .highPriorityGesture(
-                DragGesture(minimumDistance: 12, coordinateSpace: .named("PLFloatingArea"))
-                    .updating($dragOffset) { value, offset, _ in offset = value.translation }
-                    .onEnded { value in
-                        switcherOpen = false
-                        controlAnchor = PLEdgeSwitcherLayout.draggedAnchor(in: size,
-                            from: controlAnchor, translation: value.translation)
-                    }
-            )
+            Color.clear
+                .frame(width: layout.tagWidth, height: layout.tagHeight)
+                .overlay(alignment: anchor.x < 0.5 ? .leading : .trailing) {
+                    Capsule()
+                        .fill(Color.primary.opacity(0.38))
+                        .frame(width: min(4, layout.tagWidth), height: min(44, layout.tagHeight))
+                        .allowsHitTesting(false)
+                }
+                .contentShape(Rectangle())
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(open ? "Close app switcher" : "Open app switcher")
+                .accessibilityHint("Swipe toward the center to open. Drag vertically to move; hold then drag to change sides.")
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { switcherOpen.toggle() }
+                .highPriorityGesture(handleGesture(in: size))
             .position(layout.tagCenter)
             .zIndex(2)
         }
         .frame(width: size.width, height: size.height)
         .animation(.easeInOut(duration: 0.18), value: open)
+    }
+
+    private func handleGesture(in size: CGSize) -> some Gesture {
+        let reposition = LongPressGesture(minimumDuration: 0.35, maximumDistance: 10)
+            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .named("PLFloatingArea")))
+        let swipe = DragGesture(minimumDistance: 8, coordinateSpace: .named("PLFloatingArea"))
+        return reposition.exclusively(before: swipe)
+            .updating($dragOffset) { value, offset, _ in
+                switch value {
+                case .first(.second(true, let drag?)):
+                    offset = drag.translation
+                case .second(let drag):
+                    offset = PLEdgeSwitcherLayout.verticalTranslation(drag.translation)
+                default:
+                    offset = .zero
+                }
+            }
+            .onEnded { value in
+                switch value {
+                case .first(.second(true, let drag?)):
+                    // A deliberate hold-and-drag can move to either edge.
+                    switcherOpen = false
+                    controlAnchor = PLEdgeSwitcherLayout.draggedAnchor(in: size,
+                        from: controlAnchor, translation: drag.translation)
+                case .second(let drag):
+                    switch PLEdgeSwitcherLayout.action(for: drag.translation,
+                        from: controlAnchor, open: switcherOpen) {
+                    case .open: switcherOpen = true
+                    case .close: switcherOpen = false
+                    case .move:
+                        controlAnchor = PLEdgeSwitcherLayout.draggedAnchor(in: size,
+                            from: controlAnchor, translation: PLEdgeSwitcherLayout.verticalTranslation(drag.translation))
+                    case .none: break
+                    }
+                default: break
+                }
+            }
     }
 
     @ViewBuilder private func mountedApp(_ adapter: PLAdapter) -> some View {
@@ -170,7 +201,22 @@ private struct PLEdgeSwitcherLayout {
     let panelHeight: CGFloat
     let tagCenter: CGPoint
     let panelCenter: CGPoint
-    let chevron: String
+
+    enum Action: Equatable { case open, close, move, none }
+
+    static func verticalTranslation(_ translation: CGSize) -> CGSize {
+        abs(translation.height) >= abs(translation.width)
+            ? CGSize(width: 0, height: translation.height) : .zero
+    }
+
+    static func action(for translation: CGSize, from anchor: CGPoint, open: Bool) -> Action {
+        let dx = translation.width, dy = translation.height
+        if abs(dy) >= abs(dx) { return abs(dy) >= 8 ? .move : .none }
+        let inward = anchor.x < 0.5 ? dx : -dx
+        if !open && inward >= 28 { return .open }
+        if open && inward <= -28 { return .close }
+        return .none
+    }
 
     private static func clamp(_ value: CGFloat, _ lower: CGFloat, _ upper: CGFloat) -> CGFloat {
         min(max(value, lower), upper)
@@ -210,6 +256,5 @@ private struct PLEdgeSwitcherLayout {
         tagCenter = CGPoint(x: left ? inset + tag.width / 2 : width - inset - tag.width / 2, y: y)
         panelCenter = CGPoint(x: left ? panelWidth / 2 : width - panelWidth / 2,
             y: Self.clamp(y, panelHeight / 2, height - panelHeight / 2))
-        chevron = (left != open) ? "chevron.right" : "chevron.left"
     }
 }
