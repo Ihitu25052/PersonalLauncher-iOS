@@ -17,6 +17,7 @@ private struct AppLanguage: Identifiable, Hashable {
 private struct SearchRequest: Equatable {
     let text: String
     let ready: Bool
+    let generation: UUID
     let study: Bool
 }
 private struct TranslateRequest {
@@ -29,6 +30,12 @@ private struct TranslateRequest {
 struct ContentView: View {
     @Environment(\.plSessionVisible) private var plVisible
     @State private var engine: SearchEngine?
+    @State private var library: QuestionLibrary?
+    @State private var defaultLibrary: QuestionLibrary?
+    @State private var selectedPack: UUID?
+    @State private var generation = UUID()
+    @State private var showLibrary = false
+    private let store = LibraryStore.local()
     @State private var databaseError: String?
     @State private var query = ""
     @State private var study = false
@@ -76,7 +83,24 @@ struct ContentView: View {
                         .accessibilityLabel("Tra cứu học tập")
                         .accessibilityValue(study ? "On" : "Off")
                         .accessibilityAddTraits(study ? .isSelected : [])
-                    if study { studyResults } else { translationCard }
+                    if study {
+                        HStack {
+                            Menu {
+                                Button("Tất cả bộ đề") { selectedPack = nil }
+                                ForEach(library?.packs ?? []) { pack in
+                                    Button(pack.name) { selectedPack = pack.id }
+                                }
+                            } label: {
+                                Label(library?.packs.first(where: { $0.id == selectedPack })?.name ?? "Tất cả bộ đề", systemImage: "folder")
+                                    .lineLimit(1)
+                            }
+                            Spacer()
+                            Button { focused = false; showLibrary = true } label: {
+                                Label("Quản lý", systemImage: "tray.full")
+                            }.disabled(defaultLibrary == nil)
+                        }.font(.subheadline)
+                        studyResults
+                    } else { translationCard }
                 }.padding(.horizontal, 16).padding(.vertical, 8)
             }.scrollDismissesKeyboard(.interactively)
                 .navigationTitle("Translate")
@@ -88,7 +112,7 @@ struct ContentView: View {
                 }
         }
         .onChange(of: plVisible) { _, visible in
-            if !visible { focused = false }
+            if !visible { focused = false; showLibrary = false }
         }
         .translationTask(configuration) { session in
             await performTranslation(session)
@@ -101,26 +125,55 @@ struct ContentView: View {
             results = []
             searching = enabled && !cleanText.isEmpty
         }
-        .task {
-            guard engine == nil else { return }
-            do {
-                let loaded = try await Task.detached(priority: .userInitiated) {
-                    guard let url = Bundle.main.url(forResource: "questions", withExtension: "json") else { throw CocoaError(.fileNoSuchFile) }
-                    return SearchEngine(try JSONDecoder().decode([Question].self, from: Data(contentsOf: url)))
-                }.value
-                engine = loaded
-            } catch { databaseError = "Не удалось загрузить базу: \(error.localizedDescription)" }
+        .sheet(isPresented: $showLibrary) {
+            LibraryManagerView(library: $library, selection: $selectedPack, defaults: defaultLibrary,
+                               store: store, loadError: databaseError, commit: commitLibrary)
         }
-        .task(id: SearchRequest(text: query, ready: engine != nil, study: study)) {
+        .task {
+            guard defaultLibrary == nil else { return }
+            do {
+                guard let url = Bundle.main.url(forResource: "questions", withExtension: "json") else { throw CocoaError(.fileNoSuchFile) }
+                let defaults = try QuestionLibrary.defaults(from: LibraryStore.readLimited(url))
+                defaultLibrary = defaults
+                library = try store.load(defaults: defaults)
+                databaseError = nil
+                invalidateIndex()
+            } catch { databaseError = "Không tải được dữ liệu: \(error.localizedDescription). Hãy mở Quản lý để khôi phục." }
+        }
+        .onChange(of: selectedPack) { _, _ in invalidateIndex() }
+        .task(id: generation) {
+            guard let library else { return }
+            let token = generation
+            let questions = library.searchableQuestions(packID: selectedPack)
+            let loaded = await Task.detached(priority: .userInitiated) { SearchEngine(questions) }.value
+            guard !Task.isCancelled, generation == token else { return }
+            engine = loaded
+        }
+        .task(id: SearchRequest(text: query, ready: engine != nil, generation: generation, study: study)) {
             guard study, let engine else { return }
             let input = cleanText
+            let token = generation
             guard !input.isEmpty else { results = []; searching = false; return }
             searching = true
             do { try await Task.sleep(nanoseconds: 120_000_000) } catch { return }
             let found = await Task.detached(priority: .userInitiated) { engine.search(input, fuzzy: true, limit: engine.questions.count) }.value
-            guard !Task.isCancelled, study, input == cleanText else { return }
+            guard !Task.isCancelled, study, input == cleanText, token == generation else { return }
             results = found; visibleCount = 40; searching = false
         }
+    }
+
+    private func invalidateIndex() {
+        engine = nil; results = []; visibleCount = 40
+        searching = study && !cleanText.isEmpty
+        generation = UUID()
+    }
+    private func commitLibrary(_ value: QuestionLibrary) throws {
+        guard let defaults = defaultLibrary else { throw LibraryIssue("Không có dữ liệu mặc định.") }
+        try store.save(value, fallback: defaults)
+        library = value
+        if let selectedPack, !value.packs.contains(where: { $0.id == selectedPack }) { self.selectedPack = nil }
+        databaseError = nil
+        invalidateIndex()
     }
 
     private func languageMenu(_ value: AppLanguage, options: [AppLanguage], select: @escaping (AppLanguage) -> Void) -> some View {
