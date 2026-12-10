@@ -11,7 +11,7 @@ struct PLSourceAdapter {
 @MainActor
 enum PLAdditionalAdapters {
     // Add a reviewed adapter with a unique ID and view factory in one place.
-    static let approved: [PLSourceAdapter] = [PLSourceAdapter(entry: .netherLibrary, makeView: { AnyView(PLNetherLibraryView()) })]
+    static let approved: [PLSourceAdapter] = [PLSourceAdapter(entry: .netherLibrary, makeView: { AnyView(PLNetherLibraryView()) }), PLSourceAdapter(entry: .netTimer, makeView: { AnyView(PLNetTimerView()) })]
     static let registry = PLRegistry(PLRegistry.builtIn.entries + approved.map(\.entry)) ?? .builtIn
     static func view(_ adapter: PLAdapter) -> AnyView {
         guard registry.entries.contains(where: { $0.adapter == adapter }),
@@ -20,4 +20,8 @@ enum PLAdditionalAdapters {
         }
         return item.makeView()
     }
+}
+
+private extension PLAppEntry {
+    static let netTimer = PLAppEntry(id: PLSession(rawValue: "nettimer")!, title: "NetTimer", symbol: "timer", sourceBundleID: "com.myvibecode.nettimer", iconAsset: "PLNetTimerIcon", adapter: PLAdapter(rawValue: "nettimer")!)
 }
