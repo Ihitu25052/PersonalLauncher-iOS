@@ -17,6 +17,9 @@
 - Added Windows initial deployment script and workflow run correlation input; no changes to application/runtime code or bundle identifiers.
 - Build both A and B automatically; verify downloaded artifact SHA256. Device install remains manual, A first.
 
+## R11N — Nether Navigation 1.0.2 (session lab 0.4.108 build 7)
+- Nether Navigation 1.0.2 @ 0099553: vector map turns by the compass when standing; Apple traced roads only as a cleaned fallback, replaced by OSM (no more bundles of lines at 100 m); vector auto zoom down to 60 m near the turn, manual 60 m option; roads simplified to 1 m. nav-dyn stays v13. Device: NOT TESTED.
+
 ## R11M — Nether Navigation 1.0.1 (session lab 0.4.107 build 6)
 - Nether Navigation 1.0.1 @ 0960dee: auto zoom at most 500 m; Apple source downloads the vector map before a trip and shows the download result. nav-dyn stays v13. Device: NOT TESTED.
 
