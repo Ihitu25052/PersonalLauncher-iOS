@@ -1,6 +1,6 @@
 import SwiftUI
 
-// PersonalLauncher adapter for Nether Navigation 0.9.0 (source: Ihitu25052/nether-navigation @ 117f055).
+// PersonalLauncher adapter for Nether Navigation 1.0.0 (source: Ihitu25052/nether-navigation @ 7c97f68).
 // Replaces the standalone app's @main NetherNavApp: same model, same screen, hosted as a retained session.
 @MainActor
 struct PLNetherNavView: View {
