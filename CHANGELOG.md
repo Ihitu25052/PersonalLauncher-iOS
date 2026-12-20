@@ -17,6 +17,9 @@
 - Added Windows initial deployment script and workflow run correlation input; no changes to application/runtime code or bundle identifiers.
 - Build both A and B automatically; verify downloaded artifact SHA256. Device install remains manual, A first.
 
+## R11O — Nether Navigation 1.1.0 / nav-dyn v14 (session lab 0.4.109 build 8)
+- Nether Navigation 1.1.0 @ 41b287c: Vietnamese instruction line at the top of the watch (contract v0.6 GUIDE, nav-dyn v14 with its own Vietnamese font, no firmware change); Google banner read in Vietnamese + Russian and merged; Russian street names in Latin letters with the street kind in Vietnamese. Includes R11N (1.0.2). New setting key `pl.nethernav.guideOn`. Broadcast extension patched with the same diff. Device: NOT TESTED.
+
 ## R11N — Nether Navigation 1.0.2 (session lab 0.4.108 build 7)
 - Nether Navigation 1.0.2 @ 0099553: vector map turns by the compass when standing; Apple traced roads only as a cleaned fallback, replaced by OSM (no more bundles of lines at 100 m); vector auto zoom down to 60 m near the turn, manual 60 m option; roads simplified to 1 m. nav-dyn stays v13. Device: NOT TESTED.
 
