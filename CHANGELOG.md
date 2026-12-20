@@ -17,6 +17,9 @@
 - Added Windows initial deployment script and workflow run correlation input; no changes to application/runtime code or bundle identifiers.
 - Build both A and B automatically; verify downloaded artifact SHA256. Device install remains manual, A first.
 
+## R11M — Nether Navigation 1.0.1 (session lab 0.4.107 build 6)
+- Nether Navigation 1.0.1 @ 0960dee: auto zoom at most 500 m; Apple source downloads the vector map before a trip and shows the download result. nav-dyn stays v13. Device: NOT TESTED.
+
 ## R11L — Nether Navigation 1.0.0 (session lab 0.4.106 build 5)
 - Nether Navigation 1.0.0 build 30 / nav-dyn v13 (Ihitu25052/nether-navigation @ 7c97f68, branch claude/project-thread-6rnd62, PR #3): vector map drawn by the watch (contract v0.5: TILE, POSE, ROUTE, TILES_HELD).
 - NavCore vendored unchanged (adds Vector.swift + VectorTests); app layer patched with the same diff as upstream, new setting key `pl.nethernav.appleVector`.

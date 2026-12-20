@@ -171,6 +171,7 @@ struct PLNNSettingsView: View {
                             Text("Đồng hồ tự vẽ đường phố (OpenStreetMap) quanh xe, xoay theo hướng đi, tuyến Apple tô xanh. Dùng được cả với Chạy thử. Cần Nav v13 trên đồng hồ. Dữ liệu bản đồ © OpenStreetMap contributors.")
                                 .font(.footnote).foregroundStyle(.secondary)
                             LabeledContent("Bản đồ vector", value: model.vectorInfo)
+                            if let f = model.osmFit { LabeledContent("Tải bản đồ", value: f) }
                         }
                     }
                     if model.usesGoogleScreen {
@@ -214,7 +215,7 @@ struct PLNNSettingsView: View {
                             Text("Xa (800 m)").tag(800)
                         }
                         if model.mapScale == 0 {
-                            Text("Còn xa chỗ rẽ thì bản đồ thu nhỏ (800 m), càng gần càng phóng to (tới 120 m).")
+                            Text("Còn xa chỗ rẽ thì bản đồ thu nhỏ (tối đa 500 m), càng gần càng phóng to (tới 120 m).")
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
                         Toggle("Google Maps đang để hướng Bắc", isOn: $model.googleNorthUp)
