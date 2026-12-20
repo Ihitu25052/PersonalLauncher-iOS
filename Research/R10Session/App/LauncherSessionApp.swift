@@ -65,7 +65,10 @@ struct SessionRoot: View {
             }
         }
         .preferredColorScheme(activeColorScheme)
-        .onOpenURL { url in if let id = state.registry.route(url) { select(id) } }
+        .onOpenURL { url in
+            if let id = state.registry.route(url) { select(id) }
+            else if PLNetherNavView.handle(url) { select(PLSession(rawValue: "nethernav")!) }
+        }
     }
 
     private func edgeSwitcher(in size: CGSize) -> some View {

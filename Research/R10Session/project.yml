@@ -2,6 +2,9 @@ name: PersonalLauncherSession
 options:
   deploymentTarget:
     iOS: "18.0"
+packages:
+  NavCore:
+    path: Vendor/NavCore
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -13,15 +16,25 @@ targets:
     type: application
     platform: iOS
     sources:
-      - App
+      - path: App
+        excludes: ["NetherNavigation/*.wp2app"]
+      # Nether Navigation: nav-dyn watch app, installed from its Settings
+      - path: App/NetherNavigation/nav-dyn.wp2app
+        buildPhase: resources
     dependencies:
       - target: PLQuickWidgets
+        embed: true
+      - package: NavCore
+        product: NavCore
+      - package: NavCore
+        product: WatchWire
+      - target: PLNetherNavBroadcast
         embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.personal.launcher.sessionlab
-        MARKETING_VERSION: "0.4.104"
-        CURRENT_PROJECT_VERSION: "3"
+        MARKETING_VERSION: "0.4.105"
+        CURRENT_PROJECT_VERSION: "4"
         INFOPLIST_FILE: Info.plist
         GENERATE_INFOPLIST_FILE: NO
         TARGETED_DEVICE_FAMILY: "1"
@@ -38,9 +51,40 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.personal.launcher.sessionlab.widgets
-        MARKETING_VERSION: "0.4.104"
-        CURRENT_PROJECT_VERSION: "3"
+        MARKETING_VERSION: "0.4.105"
+        CURRENT_PROJECT_VERSION: "4"
         INFOPLIST_FILE: Widgets/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+  PLNetherNavBroadcast:
+    # Nether Navigation's Google Maps screen reader (ReplayKit broadcast upload extension).
+    type: app-extension
+    platform: iOS
+    sources: [NetherNavBroadcast]
+    dependencies:
+      - package: NavCore
+        product: NavCore
+      - sdk: ReplayKit.framework
+      - sdk: Vision.framework
+    info:
+      path: NetherNavBroadcast/Info.plist
+      properties:
+        CFBundleDisplayName: Nether Nav
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
+          RPBroadcastProcessMode: RPBroadcastProcessModeSampleBuffer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.personal.launcher.sessionlab.nethernavbroadcast
+        PRODUCT_NAME: PLNetherNavBroadcast
+        MARKETING_VERSION: "0.4.105"
+        CURRENT_PROJECT_VERSION: "4"
         GENERATE_INFOPLIST_FILE: NO
         TARGETED_DEVICE_FAMILY: "1"
         SUPPORTS_MACCATALYST: NO

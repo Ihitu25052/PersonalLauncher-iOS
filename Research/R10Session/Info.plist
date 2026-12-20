@@ -42,6 +42,17 @@
 	<string>Take photos you choose to send to your computer.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Connect to your local TetherCam receiver.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Nether Navigation sends turn directions to your CMF Watch Pro 2.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Nether Navigation uses your location to guide you and send turns to your watch.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Nether Navigation keeps guiding while the screen is locked.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+		<string>bluetooth-central</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

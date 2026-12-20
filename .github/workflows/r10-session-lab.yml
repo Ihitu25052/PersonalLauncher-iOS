@@ -1,13 +1,13 @@
 name: R10 Session Lab
 on:
   push:
-    branches: ['r10-session-lab-*']
+    branches: ['r10-session-lab-*', 'claude/project-thread-*']
 permissions:
   contents: read
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Build and verify
@@ -17,12 +17,16 @@ jobs:
           xcodebuild -version
           swiftc App/SessionState.swift App/PLDataStore.swift Tests/main.swift -o "$RUNNER_TEMP/session-test"
           "$RUNNER_TEMP/session-test"
+          swift test --package-path Vendor/NavCore
           command -v xcodegen || brew install xcodegen
           xcodegen generate
           xcodebuild -project PersonalLauncherSession.xcodeproj -scheme PersonalLauncherSession -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/session-build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO ASSETCATALOG_COMPILER_APPICON_NAME="" build
           APP="$RUNNER_TEMP/session-build/Build/Products/Release-iphoneos/PersonalLauncherSession.app"
           test -f "$APP/PersonalLauncherSession"
           test ! -f "$APP/questions.json"
+          test -f "$APP/PlugIns/PLNetherNavBroadcast.appex/PLNetherNavBroadcast"
+          test -f "$APP/nav-dyn.wp2app"
+          /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist" | grep -qx com.personal.launcher.sessionlab
           mkdir -p "$GITHUB_WORKSPACE/dist" "$RUNNER_TEMP/session-ipa/Payload"
           ditto "$APP" "$RUNNER_TEMP/session-ipa/Payload/PersonalLauncherSession.app"
           (cd "$RUNNER_TEMP/session-ipa" && zip -qry "$GITHUB_WORKSPACE/dist/PLSession-host.ipa" Payload)
