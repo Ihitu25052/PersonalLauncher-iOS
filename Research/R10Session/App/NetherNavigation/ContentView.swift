@@ -14,6 +14,10 @@ struct PLNNContentView: View {
                 UserAnnotation()
                 if !model.usesGoogleScreen, let r = model.mkRoute { MapPolyline(r.polyline).stroke(.cyan, lineWidth: 6) }
                 if !model.usesGoogleScreen, let d = model.destination { Marker(d.name ?? "Đích", coordinate: d.placemark.coordinate) }
+                // Google source: the route ahead the watch draws (Google's line matched to the map)
+                if model.usesGoogleScreen, model.shownRoute.count >= 2 {
+                    MapPolyline(coordinates: model.shownRoute).stroke(.cyan, lineWidth: 6)
+                }
             }
             .mapControls { MapUserLocationButton(); MapCompass() }
             controls
@@ -119,8 +123,17 @@ struct PLNNTurnCard: View {
             Image(systemName: plnnSymbol(model.kind)).font(.system(size: 54, weight: .bold))
                 .foregroundStyle(model.state == .noGps ? .gray : .mint)
             VStack(alignment: .leading) {
-                Text(model.state == .arrived ? "Đã đến" : plnnKm(model.distM)).font(.system(size: 40, weight: .bold))
-                Text(model.road.isEmpty ? " " : model.road).font(.headline).lineLimit(1)
+                if model.usesGoogleScreen && !model.guideShown.isEmpty {
+                    // the same Vietnamese line as on the watch
+                    Text(model.guideShown).font(.title3.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.7)
+                    if model.state != .arrived && model.distKnown {
+                        Text(plnnKm(model.distM)).font(.system(size: 34, weight: .bold))
+                    }
+                } else {
+                    Text(model.state == .arrived ? "Đã đến" : (model.distKnown ? plnnKm(model.distM) : " "))
+                        .font(.system(size: 40, weight: .bold))
+                    Text(model.road.isEmpty ? " " : model.road).font(.headline).lineLimit(1)
+                }
                 Text(stateText).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()

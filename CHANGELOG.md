@@ -17,6 +17,9 @@
 - Added Windows initial deployment script and workflow run correlation input; no changes to application/runtime code or bundle identifiers.
 - Build both A and B automatically; verify downloaded artifact SHA256. Device install remains manual, A first.
 
+## R11R — Nether Navigation 1.3.1 / nav-dyn v16 (session lab 0.4.112 build 11)
+- Nether Navigation 1.3.1: with the Google source the phone's own screen shows the guidance too: the Vietnamese line and metres in the top card, the matched route ahead (as sent to the watch) in cyan on the map. Device: NOT TESTED.
+
 ## R11Q — Nether Navigation 1.3.0 / nav-dyn v16 (session lab 0.4.111 build 10)
 - Nether Navigation 1.3.0 @ 3fe0a6e: Google's route matched to the map (Master's logic): the banner's street is looked up among OpenFreeMap street names and picks the crossing's branch; Google's route line is put onto map roads, parts the map lacks keep their place to the anchors around them, all on the phone before sending.
 - From the first real-watch test of 1.2 (1.2.1 @ f2a1b15): Google's marker found beside its blue tip bubble (route line now starts at the rider when standing); broadcast OCR uses Vision's own language codes (Vietnamese is vi-VT) and retries in English, so the Vietnamese guide line gets the banner text; watch v16 arrow screen drops the English label under the Vietnamese line and centres a bigger arrow when Google shows no metres. Device: NOT TESTED.
