@@ -17,6 +17,9 @@
 - Added Windows initial deployment script and workflow run correlation input; no changes to application/runtime code or bundle identifiers.
 - Build both A and B automatically; verify downloaded artifact SHA256. Device install remains manual, A first.
 
+## R11U — Nether Navigation 1.4.2 / nav-dyn v16 (session lab 0.4.115 build 14)
+- Nether Navigation 1.4.2 @ f336d21: the rider is put on the route drawn (≤20 m) or on the road going the same way (≤15 m, ±40°) before the position is sent to the watch, and the road's bearing becomes the heading when close to the GPS course: the arrow sits on the road and the route starts at it. Device: NOT TESTED.
+
 ## R11T — Nether Navigation 1.4.1 / nav-dyn v16 (session lab 0.4.114 build 13)
 - The destination field (paste a Google Maps link) now shows in Google mode too (R11S had it only in Apple mode), so the OSM route drawn ahead can be fetched; destination marker on the phone map. Device: NOT TESTED.
 
