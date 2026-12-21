@@ -17,6 +17,9 @@
 - Added Windows initial deployment script and workflow run correlation input; no changes to application/runtime code or bundle identifiers.
 - Build both A and B automatically; verify downloaded artifact SHA256. Device install remains manual, A first.
 
+## R11T — Nether Navigation 1.4.1 / nav-dyn v16 (session lab 0.4.114 build 13)
+- The destination field (paste a Google Maps link) now shows in Google mode too (R11S had it only in Apple mode), so the OSM route drawn ahead can be fetched; destination marker on the phone map. Device: NOT TESTED.
+
 ## R11S — Nether Navigation 1.4.0 / nav-dyn v16 (session lab 0.4.113 build 12)
 - Nether Navigation 1.4.0 @ c8d663b: with a destination shared from Google Maps, the phone fetches the whole trip's OSM route for a motorbike (Valhalla, free) ONLY to draw it ahead on the watch map; turns, metres, text and which way still come from Google's screen, Google's own line is drawn where the two differ, and leaving the OSM route fetches a new one. Device: NOT TESTED.
 
