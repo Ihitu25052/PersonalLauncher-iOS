@@ -17,6 +17,9 @@
 - Added Windows initial deployment script and workflow run correlation input; no changes to application/runtime code or bundle identifiers.
 - Build both A and B automatically; verify downloaded artifact SHA256. Device install remains manual, A first.
 
+## R11S — Nether Navigation 1.4.0 / nav-dyn v16 (session lab 0.4.113 build 12)
+- Nether Navigation 1.4.0 @ c8d663b: with a destination shared from Google Maps, the phone fetches the whole trip's OSM route for a motorbike (Valhalla, free) ONLY to draw it ahead on the watch map; turns, metres, text and which way still come from Google's screen, Google's own line is drawn where the two differ, and leaving the OSM route fetches a new one. Device: NOT TESTED.
+
 ## R11R — Nether Navigation 1.3.1 / nav-dyn v16 (session lab 0.4.112 build 11)
 - Nether Navigation 1.3.1: with the Google source the phone's own screen shows the guidance too: the Vietnamese line and metres in the top card, the matched route ahead (as sent to the watch) in cyan on the map.- From the R11Q real-watch photos (nether 0abe6ba): Google's zoom read off the map itself when Google shows no metres (the route was drawn 2.7× too long); the drawn route must turn the side the banner / "Sau đó" chip says; auto zoom 300 m, 500 m only above 60 km/h; OCR "y."/"yn." read as "ул.". Device: NOT TESTED.
 
