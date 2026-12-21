@@ -16,3 +16,12 @@
 ## V0.3 deployment addendum
 - Added Windows initial deployment script and workflow run correlation input; no changes to application/runtime code or bundle identifiers.
 - Build both A and B automatically; verify downloaded artifact SHA256. Device install remains manual, A first.
+
+## R11K — Nether Navigation 0.9.0 (session lab 0.4.105 build 4)
+- Source adapter for Nether Navigation 0.9.0 build 29 / nav-dyn v12 (Ihitu25052/nether-navigation @ 117f055, branch claude/project-thread-h64qdv).
+- NavCore + WatchWire vendored unchanged as a local Swift package (Research/R10Session/Vendor/NavCore, WireKit MIT licence kept).
+- App layer in App/NetherNavigation with PLNN-prefixed types; settings keys moved to `pl.nethernav.*`; keep-awake only releases what it set.
+- New embedded broadcast extension com.personal.launcher.sessionlab.nethernavbroadcast (Google Maps screen reader). Main bundle ID unchanged.
+- Info.plist: location + Bluetooth usage strings, background modes location and bluetooth-central.
+- Destination link: `pllauncher-session://nethernav/go?text=…[&start=1]` (replaces `nethernav://go` inside the launcher).
+- CI: NavCore swift test, checks the appex and nav-dyn.wp2app are packaged. Device: NOT TESTED.
