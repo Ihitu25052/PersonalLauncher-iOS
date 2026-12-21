@@ -17,6 +17,9 @@
 - Added Windows initial deployment script and workflow run correlation input; no changes to application/runtime code or bundle identifiers.
 - Build both A and B automatically; verify downloaded artifact SHA256. Device install remains manual, A first.
 
+## R11P — Nether Navigation 1.2.0 / nav-dyn v15 (session lab 0.4.110 build 9)
+- Nether Navigation 1.2.0 @ 0a5f363: roads from OpenFreeMap vector tiles (what G Navigation uses; Overpass and Apple as fallbacks); watch draws roads as outlined bands by class (round brush), route with a black edge. Not built yet (GitHub Actions minutes). Device: NOT TESTED.
+
 ## R11O — Nether Navigation 1.1.0 / nav-dyn v14 (session lab 0.4.109 build 8)
 - Nether Navigation 1.1.0 @ 41b287c: Vietnamese instruction line at the top of the watch (contract v0.6 GUIDE, nav-dyn v14 with its own Vietnamese font, no firmware change); Google banner read in Vietnamese + Russian and merged; Russian street names in Latin letters with the street kind in Vietnamese. Includes R11N (1.0.2). New setting key `pl.nethernav.guideOn`. Broadcast extension patched with the same diff. Device: NOT TESTED.
 
