@@ -17,6 +17,9 @@
 - Added Windows initial deployment script and workflow run correlation input; no changes to application/runtime code or bundle identifiers.
 - Build both A and B automatically; verify downloaded artifact SHA256. Device install remains manual, A first.
 
+## R11Q — Nether Navigation 1.2.1 / nav-dyn v16 (session lab 0.4.111 build 10)
+- Nether Navigation 1.2.1 @ f2a1b15, from the first real-watch test of 1.2: Google's marker found beside its blue tip bubble (route line now starts at the rider when standing); broadcast OCR uses Vision's own language codes (Vietnamese is vi-VT) and retries in English, so the Vietnamese guide line gets the banner text; watch v16 arrow screen drops the English label under the Vietnamese line and centres a bigger arrow when Google shows no metres. Device: NOT TESTED.
+
 ## R11P — Nether Navigation 1.2.0 / nav-dyn v15 (session lab 0.4.110 build 9)
 - Nether Navigation 1.2.0 @ 4684899: Google's maneuver icon set (slight, sharp, U-turn, roundabout exit, keep/fork, merge, ramp, ferry, destination side); Google's route line drawn where OSM lacks the road; roads from OpenFreeMap vector tiles (what G Navigation uses; Overpass and Apple as fallbacks); watch draws roads as outlined bands by class (round brush), route with a black edge. Not built yet (GitHub Actions minutes). Device: NOT TESTED.
 
