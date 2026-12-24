@@ -16,3 +16,48 @@
 ## V0.3 deployment addendum
 - Added Windows initial deployment script and workflow run correlation input; no changes to application/runtime code or bundle identifiers.
 - Build both A and B automatically; verify downloaded artifact SHA256. Device install remains manual, A first.
+
+## R11V — Nether Navigation 1.5.0 / nav-dyn v16 (session lab 0.4.116 build 15)
+- Nether Navigation 1.5.0 @ 0485507: the screen-reading source also reads Yandex Maps (YScreen: blue banner arrow + "230 м", footer "Ещё 5 мин • 420 м", Russian OCR, units turned to m/km/min); Google is tried first. Yandex's route line is read but not used yet (Master: turn + metres only for now); the watch draws the OSM route. Device: NOT TESTED.
+
+## R11U — Nether Navigation 1.4.2 / nav-dyn v16 (session lab 0.4.115 build 14)
+- Nether Navigation 1.4.2 @ f336d21: the rider is put on the route drawn (≤20 m) or on the road going the same way (≤15 m, ±40°) before the position is sent to the watch, and the road's bearing becomes the heading when close to the GPS course: the arrow sits on the road and the route starts at it. Device: NOT TESTED.
+
+## R11T — Nether Navigation 1.4.1 / nav-dyn v16 (session lab 0.4.114 build 13)
+- The destination field (paste a Google Maps link) now shows in Google mode too (R11S had it only in Apple mode), so the OSM route drawn ahead can be fetched; destination marker on the phone map. Device: NOT TESTED.
+
+## R11S — Nether Navigation 1.4.0 / nav-dyn v16 (session lab 0.4.113 build 12)
+- Nether Navigation 1.4.0 @ c8d663b: with a destination shared from Google Maps, the phone fetches the whole trip's OSM route for a motorbike (Valhalla, free) ONLY to draw it ahead on the watch map; turns, metres, text and which way still come from Google's screen, Google's own line is drawn where the two differ, and leaving the OSM route fetches a new one. Device: NOT TESTED.
+
+## R11R — Nether Navigation 1.3.1 / nav-dyn v16 (session lab 0.4.112 build 11)
+- Nether Navigation 1.3.1: with the Google source the phone's own screen shows the guidance too: the Vietnamese line and metres in the top card, the matched route ahead (as sent to the watch) in cyan on the map.- From the R11Q real-watch photos (nether 0abe6ba): Google's zoom read off the map itself when Google shows no metres (the route was drawn 2.7× too long); the drawn route must turn the side the banner / "Sau đó" chip says; auto zoom 300 m, 500 m only above 60 km/h; OCR "y."/"yn." read as "ул.". Device: NOT TESTED.
+
+## R11Q — Nether Navigation 1.3.0 / nav-dyn v16 (session lab 0.4.111 build 10)
+- Nether Navigation 1.3.0 @ 3fe0a6e: Google's route matched to the map (Master's logic): the banner's street is looked up among OpenFreeMap street names and picks the crossing's branch; Google's route line is put onto map roads, parts the map lacks keep their place to the anchors around them, all on the phone before sending.
+- From the first real-watch test of 1.2 (1.2.1 @ f2a1b15): Google's marker found beside its blue tip bubble (route line now starts at the rider when standing); broadcast OCR uses Vision's own language codes (Vietnamese is vi-VT) and retries in English, so the Vietnamese guide line gets the banner text; watch v16 arrow screen drops the English label under the Vietnamese line and centres a bigger arrow when Google shows no metres. Device: NOT TESTED.
+
+## R11P — Nether Navigation 1.2.0 / nav-dyn v15 (session lab 0.4.110 build 9)
+- Nether Navigation 1.2.0 @ 4684899: Google's maneuver icon set (slight, sharp, U-turn, roundabout exit, keep/fork, merge, ramp, ferry, destination side); Google's route line drawn where OSM lacks the road; roads from OpenFreeMap vector tiles (what G Navigation uses; Overpass and Apple as fallbacks); watch draws roads as outlined bands by class (round brush), route with a black edge. Not built yet (GitHub Actions minutes). Device: NOT TESTED.
+
+## R11O — Nether Navigation 1.1.0 / nav-dyn v14 (session lab 0.4.109 build 8)
+- Nether Navigation 1.1.0 @ 41b287c: Vietnamese instruction line at the top of the watch (contract v0.6 GUIDE, nav-dyn v14 with its own Vietnamese font, no firmware change); Google banner read in Vietnamese + Russian and merged; Russian street names in Latin letters with the street kind in Vietnamese. Includes R11N (1.0.2). New setting key `pl.nethernav.guideOn`. Broadcast extension patched with the same diff. Device: NOT TESTED.
+
+## R11N — Nether Navigation 1.0.2 (session lab 0.4.108 build 7)
+- Nether Navigation 1.0.2 @ 0099553: vector map turns by the compass when standing; Apple traced roads only as a cleaned fallback, replaced by OSM (no more bundles of lines at 100 m); vector auto zoom down to 60 m near the turn, manual 60 m option; roads simplified to 1 m. nav-dyn stays v13. Device: NOT TESTED.
+
+## R11M — Nether Navigation 1.0.1 (session lab 0.4.107 build 6)
+- Nether Navigation 1.0.1 @ 0960dee: auto zoom at most 500 m; Apple source downloads the vector map before a trip and shows the download result. nav-dyn stays v13. Device: NOT TESTED.
+
+## R11L — Nether Navigation 1.0.0 (session lab 0.4.106 build 5)
+- Nether Navigation 1.0.0 build 30 / nav-dyn v13 (Ihitu25052/nether-navigation @ 7c97f68, branch claude/project-thread-6rnd62, PR #3): vector map drawn by the watch (contract v0.5: TILE, POSE, ROUTE, TILES_HELD).
+- NavCore vendored unchanged (adds Vector.swift + VectorTests); app layer patched with the same diff as upstream, new setting key `pl.nethernav.appleVector`.
+- Main bundle ID, broadcast extension and Info.plist unchanged. Device: NOT TESTED.
+
+## R11K — Nether Navigation 0.9.0 (session lab 0.4.105 build 4)
+- Source adapter for Nether Navigation 0.9.0 build 29 / nav-dyn v12 (Ihitu25052/nether-navigation @ 117f055, branch claude/project-thread-h64qdv).
+- NavCore + WatchWire vendored unchanged as a local Swift package (Research/R10Session/Vendor/NavCore, WireKit MIT licence kept).
+- App layer in App/NetherNavigation with PLNN-prefixed types; settings keys moved to `pl.nethernav.*`; keep-awake only releases what it set.
+- New embedded broadcast extension com.personal.launcher.sessionlab.nethernavbroadcast (Google Maps screen reader). Main bundle ID unchanged.
+- Info.plist: location + Bluetooth usage strings, background modes location and bluetooth-central.
+- Destination link: `pllauncher-session://nethernav/go?text=…[&start=1]` (replaces `nethernav://go` inside the launcher).
+- CI: NavCore swift test, checks the appex and nav-dyn.wp2app are packaged. Device: NOT TESTED.
