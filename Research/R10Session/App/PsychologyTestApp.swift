@@ -97,7 +97,7 @@ struct ContentView: View {
                             Spacer()
                             Button { focused = false; showLibrary = true } label: {
                                 Label("Quản lý", systemImage: "tray.full")
-                            }.disabled(defaultLibrary == nil)
+                            }
                         }.font(.subheadline)
                         studyResults
                     } else { translationCard }
@@ -130,12 +130,17 @@ struct ContentView: View {
                                store: store, loadError: databaseError, commit: commitLibrary)
         }
         .task {
-            guard defaultLibrary == nil else { return }
+            guard library == nil else { return }
             do {
-                guard let url = Bundle.main.url(forResource: "questions", withExtension: "json") else { throw CocoaError(.fileNoSuchFile) }
-                let defaults = try QuestionLibrary.defaults(from: TranslateLibraryStore.readLimited(url))
-                defaultLibrary = defaults
-                library = try store.load(defaults: defaults)
+                // The CI build ships without questions.json; a saved or imported library must still work.
+                if defaultLibrary == nil, let url = Bundle.main.url(forResource: "questions", withExtension: "json") {
+                    defaultLibrary = try QuestionLibrary.defaults(from: TranslateLibraryStore.readLimited(url))
+                }
+                guard let loaded = try store.load(defaults: defaultLibrary) else {
+                    databaseError = "Bản cài này chưa có bộ câu hỏi. Hãy mở Quản lý để nhập JSON."
+                    return
+                }
+                library = loaded
                 databaseError = nil
                 invalidateIndex()
             } catch { databaseError = "Không tải được dữ liệu: \(error.localizedDescription). Hãy mở Quản lý để khôi phục." }
@@ -168,8 +173,7 @@ struct ContentView: View {
         generation = UUID()
     }
     private func commitLibrary(_ value: QuestionLibrary) throws {
-        guard let defaults = defaultLibrary else { throw LibraryIssue("Không có dữ liệu mặc định.") }
-        try store.save(value, fallback: defaults)
+        try store.save(value, fallback: defaultLibrary)
         library = value
         if let selectedPack, !value.packs.contains(where: { $0.id == selectedPack }) { self.selectedPack = nil }
         databaseError = nil
