@@ -135,7 +135,8 @@ struct TranslateLibraryStore {
         guard data.count <= QuestionLibrary.maxBytes else { throw LibraryIssue("File lớn hơn 8 MB.") }
         return data
     }
-    func load(defaults: QuestionLibrary) throws -> QuestionLibrary {
+    // Returns nil only when nothing is saved and this build has no default questions.
+    func load(defaults: QuestionLibrary?) throws -> QuestionLibrary? {
         guard FileManager.default.fileExists(atPath: current.path) else { return defaults }
         return try QuestionLibrary.decode(Self.readLimited(current))
     }
@@ -143,7 +144,7 @@ struct TranslateLibraryStore {
 
     // Validate before touching disk. An atomic replacement of the current file happens only after
     // its old bytes are safely copied. A damaged current file is preserved separately on explicit recovery.
-    func save(_ value: QuestionLibrary, fallback: QuestionLibrary) throws {
+    func save(_ value: QuestionLibrary, fallback: QuestionLibrary?) throws {
         let data = try value.encoded()
         let fm = FileManager.default
         try fm.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -155,7 +156,7 @@ struct TranslateLibraryStore {
                 let quarantine = directory.appendingPathComponent("recovery-\(UUID().uuidString).json")
                 try fm.copyItem(at: current, to: quarantine)
             }
-        } else {
+        } else if let fallback {
             try fallback.encoded().write(to: previous, options: .atomic)
         }
         try data.write(to: current, options: .atomic)

@@ -17,6 +17,8 @@ jobs:
           xcodebuild -version
           swiftc App/SessionState.swift App/PLDataStore.swift Tests/main.swift -o "$RUNNER_TEMP/session-test"
           "$RUNNER_TEMP/session-test"
+          swiftc App/SearchCore.swift App/LibraryCore.swift Tests/Translate/main.swift -o "$RUNNER_TEMP/translate-test"
+          "$RUNNER_TEMP/translate-test"
           swift test --package-path Vendor/NavCore
           command -v xcodegen || brew install xcodegen
           xcodegen generate

@@ -74,7 +74,6 @@ struct LibraryManagerView: View {
                 } header: { Text("Thư viện") }
                 Section {
                     Button("Nhập JSON", systemImage: "square.and.arrow.down") { importing = true }
-                        .disabled(defaults == nil)
                     Button("Xuất toàn bộ JSON", systemImage: "square.and.arrow.up") {
                         if let library { prepareExport(library, name: "Translate-backup") }
                     }.disabled(library == nil)
@@ -83,11 +82,11 @@ struct LibraryManagerView: View {
                 }
                 Section {
                     Button("Khôi phục bản trước", systemImage: "arrow.uturn.backward") { ask(.restorePrevious) }
-                        .disabled(defaults == nil || !FileManager.default.fileExists(atPath: store.previous.path))
+                        .disabled(!FileManager.default.fileExists(atPath: store.previous.path))
                     Button("Khôi phục dữ liệu mặc định", systemImage: "arrow.clockwise") { ask(.restoreDefaults) }
                         .disabled(defaults == nil)
                     Button("Xóa toàn bộ", systemImage: "trash", role: .destructive) { ask(.clear) }
-                        .disabled(defaults == nil || library == nil || library?.packs.isEmpty == true)
+                        .disabled(library == nil || library?.packs.isEmpty == true)
                 } header: { Text("Khôi phục và xóa") } footer: {
                     Text("Mỗi lần thay đổi giữ một bản trước trong app. Hãy xuất JSON ra Files để sao lưu lâu dài trước khi gỡ/cài lại app.")
                 }
