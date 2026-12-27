@@ -1,127 +1,204 @@
 import CoreLocation
+import MapLibre
 import NavCore
 import SwiftUI
+import UIKit
 
-/// OSM mode's map on the phone (Master, 2026-12-27): the same OpenStreetMap roads the watch draws (major roads
-/// amber, streets grey, alleys dark), the route in cyan, the destination and the rider. Heading-up while riding,
-/// north-up otherwise; pinch to zoom. No map pictures are downloaded: the roads are the vector tiles already
-/// fetched for the watch. Map data © OpenStreetMap contributors.
+/// The phone's main map in both modes (Master, 2026-12-27): a full OpenStreetMap map (OpenFreeMap "liberty" style:
+/// roads with names, buildings, water, parks, places; free, no key) drawn by MapLibre, with the route, TomTom's
+/// slow/jammed stretches and the destination laid over it. Pan and zoom freely; while riding the map follows the
+/// rider with the course up. Names are shown as the map has them locally (Vietnamese in Vietnam). The watch keeps
+/// its own simple drawing. Map data © OpenStreetMap contributors, tiles OpenFreeMap.
 struct PLNNOsmMapView: View {
     @EnvironmentObject var model: PLNNNavModel
-    /// metres per point
-    @State private var mPerPt = 1.6
-    @State private var pinchStart: Double?
+    @State private var follow = true
 
     var body: some View {
-        Canvas { ctx, size in draw(ctx, size) }
-            .background(Color(red: 0.11, green: 0.13, blue: 0.16))
-            .gesture(MagnificationGesture()
-                .onChanged { v in
-                    if pinchStart == nil { pinchStart = mPerPt }
-                    mPerPt = min(12, max(0.25, (pinchStart ?? mPerPt) / Double(v)))
-                }
-                .onEnded { _ in pinchStart = nil })
-            .overlay(alignment: .bottomLeading) {
-                Text("© OpenStreetMap").font(.caption2).foregroundStyle(.secondary).padding(6)
-            }
+        PLNNOsmMapRep(route: model.osmTrip?.coords ?? model.shownRoute,
+                  jams: model.jams,
+                  destination: model.destination?.placemark.coordinate,
+                  running: model.running,
+                  follow: $follow)
+            .ignoresSafeArea(edges: .horizontal)
             .overlay(alignment: .topTrailing) {
-                VStack(spacing: 8) {
-                    Button { mPerPt = max(0.25, mPerPt / 1.6) } label: { Image(systemName: "plus") }
-                    Button { mPerPt = min(12, mPerPt * 1.6) } label: { Image(systemName: "minus") }
+                if !follow {
+                    Button { follow = true } label: { Image(systemName: "location.fill") }
+                        .buttonStyle(.borderedProminent).padding(8)
+                        .accessibilityLabel("Về vị trí của tôi")
                 }
-                .buttonStyle(.bordered).padding(8)
             }
     }
+}
 
-    private func draw(_ ctx: GraphicsContext, _ size: CGSize) {
-        let here = model.location?.coordinate
-        var origin: (lat: Double, lon: Double)? = model.mapOrigin
-        if origin == nil, let h = here { origin = (lat: h.latitude, lon: h.longitude) }
-        if origin == nil, let f = model.osmTrip?.coords.first { origin = (lat: f.latitude, lon: f.longitude) }
-        guard let o = origin else { return }
-        func enu(_ lat: Double, _ lon: Double) -> (x: Double, y: Double) { Osm.enu(lat, lon, o.lat, o.lon) }
-        // centre: the rider, else the middle of the route
-        var centre = (x: 0.0, y: 0.0)
-        if let h = here {
-            centre = enu(h.latitude, h.longitude)
-        } else if let c = model.osmTrip?.coords, !c.isEmpty {
-            let m = c[c.count / 2]
-            centre = enu(m.latitude, m.longitude)
+/// Where the style comes from: OpenFreeMap's liberty style, saved once with its labels switched to local names
+/// (the style prefers English / Latin names, which OpenFreeMap's tiles mostly lack in Vietnam).
+enum PLNNOsmStyle {
+    static let remote = URL(string: "https://tiles.openfreemap.org/styles/liberty")!
+    static var cached: URL {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("ofm-liberty-local.json")
+    }
+
+    /// The saved style if there is one (refreshed in the background), else the remote one.
+    static func url() -> URL {
+        Task.detached { await refresh() }
+        return FileManager.default.fileExists(atPath: cached.path) ? cached : remote
+    }
+
+    static func refresh() async {
+        guard let (data, res) = try? await URLSession.shared.data(from: remote),
+              (res as? HTTPURLResponse)?.statusCode == 200,
+              let out = localNames(data) else { return }
+        try? out.write(to: cached, options: .atomic)
+    }
+
+    /// Every label that shows a name: the local name first, English only where there is none.
+    static func localNames(_ data: Data) -> Data? {
+        guard var js = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              var layers = js["layers"] as? [[String: Any]] else { return nil }
+        for i in layers.indices {
+            guard var layout = layers[i]["layout"] as? [String: Any], let tf = layout["text-field"] else { continue }
+            let s = (try? JSONSerialization.data(withJSONObject: tf)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+            guard s.contains("\"name") else { continue }
+            layout["text-field"] = ["coalesce", ["get", "name"], ["get", "name_en"]] as [Any]
+            layers[i]["layout"] = layout
         }
-        // heading-up while moving on a trip, north-up otherwise
-        var turn = 0.0
-        if model.running, let l = model.location, l.course >= 0, l.speed > 1.5 { turn = l.course * .pi / 180 }
-        let cs = cos(turn), sn = sin(turn)
-        let cx = size.width / 2, cy = model.running ? size.height * 0.68 : size.height / 2
-        func pt(_ p: (x: Double, y: Double)) -> CGPoint {
-            let dx = p.x - centre.x, dy = p.y - centre.y
-            let rx = dx * cs - dy * sn, ry = dx * sn + dy * cs
-            return CGPoint(x: cx + rx / mPerPt, y: cy - ry / mPerPt)
-        }
-        let reach = Double(max(size.width, size.height)) * mPerPt
-        func near(_ p: (x: Double, y: Double)) -> Bool { abs(p.x - centre.x) < reach && abs(p.y - centre.y) < reach }
-        func path(_ pts: [(x: Double, y: Double)]) -> Path {
-            var p = Path()
-            for (i, q) in pts.enumerated() {
-                if i == 0 { p.move(to: pt(q)) } else { p.addLine(to: pt(q)) }
+        js["layers"] = layers
+        return try? JSONSerialization.data(withJSONObject: js)
+    }
+}
+
+struct PLNNOsmMapRep: UIViewRepresentable {
+    var route: [CLLocationCoordinate2D]
+    var jams: [PLNNJam]
+    var destination: CLLocationCoordinate2D?
+    var running: Bool
+    @Binding var follow: Bool
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> MLNMapView {
+        let v = MLNMapView(frame: .zero, styleURL: PLNNOsmStyle.url())
+        v.delegate = context.coordinator
+        v.showsUserLocation = true
+        v.logoView.isHidden = true // attribution (©OpenStreetMap) stays
+        v.compassView.compassVisibility = .visible
+        v.zoomLevel = 15
+        v.userTrackingMode = .follow
+        return v
+    }
+
+    func updateUIView(_ v: MLNMapView, context: Context) {
+        let c = context.coordinator
+        c.parent = self
+        c.apply(v)
+    }
+
+    final class Coordinator: NSObject, MLNMapViewDelegate {
+        var parent: PLNNOsmMapRep
+        private var routeSrc: MLNShapeSource?
+        private var slowSrc: MLNShapeSource?
+        private var jamSrc: MLNShapeSource?
+        private var destSrc: MLNShapeSource?
+        private var lastRouteKey = ""
+        private var wasRunning = false
+
+        init(_ p: PLNNOsmMapRep) { parent = p }
+
+        func mapView(_ v: MLNMapView, didFinishLoading style: MLNStyle) {
+            func line(_ id: String, _ color: UIColor, _ width: Double, casing: Bool) -> MLNShapeSource {
+                let src = MLNShapeSource(identifier: id, shape: nil, options: nil)
+                style.addSource(src)
+                if casing {
+                    let c = MLNLineStyleLayer(identifier: id + "-casing", source: src)
+                    c.lineColor = NSExpression(forConstantValue: UIColor(white: 0, alpha: 0.45))
+                    c.lineWidth = NSExpression(forConstantValue: width + 3)
+                    c.lineCap = NSExpression(forConstantValue: "round")
+                    c.lineJoin = NSExpression(forConstantValue: "round")
+                    style.addLayer(c)
+                }
+                let l = MLNLineStyleLayer(identifier: id, source: src)
+                l.lineColor = NSExpression(forConstantValue: color)
+                l.lineWidth = NSExpression(forConstantValue: width)
+                l.lineCap = NSExpression(forConstantValue: "round")
+                l.lineJoin = NSExpression(forConstantValue: "round")
+                style.addLayer(l)
+                return src
             }
-            return p
+            routeSrc = line("nn-route", UIColor(red: 0.0, green: 0.62, blue: 0.95, alpha: 1), 7, casing: true)
+            slowSrc = line("nn-slow", .orange, 5, casing: false)
+            jamSrc = line("nn-jam", .red, 5, casing: false)
+            let d = MLNShapeSource(identifier: "nn-dest", shape: nil, options: nil)
+            style.addSource(d)
+            let dot = MLNCircleStyleLayer(identifier: "nn-dest", source: d)
+            dot.circleColor = NSExpression(forConstantValue: UIColor.red)
+            dot.circleRadius = NSExpression(forConstantValue: 9)
+            dot.circleStrokeColor = NSExpression(forConstantValue: UIColor.white)
+            dot.circleStrokeWidth = NSExpression(forConstantValue: 3)
+            style.addLayer(dot)
+            destSrc = d
+            lastRouteKey = ""
+            apply(v)
         }
-        // roads: casings first, then fills, minor classes under major ones
-        let k = 1.6 / mPerPt
-        let style: [(fill: Color, w: Double)] = [
-            (Color(red: 0.93, green: 0.69, blue: 0.25), 7), (Color(white: 0.62), 5), (Color(white: 0.38), 3),
-        ]
-        var lines = model.mapLines.filter { $0.pts.contains(where: near) }
-        lines.sort { $0.cls > $1.cls }
-        for pass in 0..<2 {
-            for ln in lines {
-                let st = style[min(2, max(0, ln.cls))]
-                let w = max(1, st.w * k)
-                let p = path(ln.pts)
-                if pass == 0 {
-                    ctx.stroke(p, with: .color(.black.opacity(0.55)), style: StrokeStyle(lineWidth: w + 2, lineCap: .round,
-                                                                                    lineJoin: .round))
-                } else {
-                    ctx.stroke(p, with: .color(st.fill), style: StrokeStyle(lineWidth: w, lineCap: .round, lineJoin: .round))
+
+        private func lines(_ list: [[CLLocationCoordinate2D]]) -> MLNShape? {
+            let fs: [MLNShape & MLNFeature] = list.filter { $0.count >= 2 }.map { c in
+                var c = c
+                return MLNPolylineFeature(coordinates: &c, count: UInt(c.count))
+            }
+            return fs.isEmpty ? nil : MLNShapeCollectionFeature(shapes: fs)
+        }
+
+        func apply(_ v: MLNMapView) {
+            let p = parent
+            routeSrc?.shape = lines([p.route])
+            slowSrc?.shape = lines(p.jams.filter { $0.level == 1 }.map(\.coords))
+            jamSrc?.shape = lines(p.jams.filter { $0.level == 2 }.map(\.coords))
+            if let d = p.destination {
+                let f = MLNPointFeature()
+                f.coordinate = d
+                destSrc?.shape = f
+            } else {
+                destSrc?.shape = nil
+            }
+            var fitted = false
+            if p.running {
+                if !wasRunning {
+                    v.zoomLevel = 16.5
+                    if !p.follow { DispatchQueue.main.async { p.follow = true } }
+                }
+            } else {
+                // a new route before the trip: show all of it (and stop following until the location button)
+                let key = p.route.isEmpty ? "" : "\(p.route.count)-\(p.route[0].latitude)-\(p.route.last!.longitude)"
+                if key != lastRouteKey, routeSrc != nil, v.bounds.width > 0 {
+                    lastRouteKey = key
+                    if p.route.count >= 2 {
+                        fitted = true
+                        v.contentInset = .zero
+                        v.userTrackingMode = .none
+                        var c = p.route
+                        v.setVisibleCoordinates(&c, count: UInt(c.count),
+                                                edgePadding: UIEdgeInsets(top: 50, left: 40, bottom: 50, right: 40),
+                                                animated: true)
+                        if p.follow { DispatchQueue.main.async { p.follow = false } }
+                    }
                 }
             }
-        }
-        // the route (OSM mode's own; the Google mode's route ahead)
-        let route: [CLLocationCoordinate2D] = model.osmTrip?.coords ?? model.shownRoute
-        if route.count >= 2 {
-            let p = path(route.map { enu($0.latitude, $0.longitude) })
-            ctx.stroke(p, with: .color(.black.opacity(0.6)), style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
-            ctx.stroke(p, with: .color(.cyan), style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
-        }
-        // TomTom traffic: slow orange, jammed red, over the route
-        for j in model.jams where j.coords.count >= 2 {
-            let p = path(j.coords.map { enu($0.latitude, $0.longitude) })
-            ctx.stroke(p, with: .color(j.level == 2 ? .red : .orange),
-                       style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
-        }
-        if let d = model.destination?.placemark.coordinate {
-            let q = pt(enu(d.latitude, d.longitude))
-            ctx.fill(Path(ellipseIn: CGRect(x: q.x - 9, y: q.y - 9, width: 18, height: 18)), with: .color(.red))
-            ctx.stroke(Path(ellipseIn: CGRect(x: q.x - 9, y: q.y - 9, width: 18, height: 18)), with: .color(.white),
-                       lineWidth: 3)
-        }
-        // the rider: an arrow along the course (up when the map turns with it)
-        if let h = here {
-            let q = pt(enu(h.latitude, h.longitude))
-            let course = (model.location?.course ?? -1) >= 0 ? model.location!.course * .pi / 180 : 0
-            let a = course - turn
-            func at(_ r: Double, _ ang: Double) -> CGPoint {
-                CGPoint(x: q.x + r * sin(a + ang), y: q.y - r * cos(a + ang))
+            // following: while riding course up with the rider low on the screen, else north up
+            let want: MLNUserTrackingMode = p.running ? .followWithCourse : .follow
+            if !fitted, p.follow, v.userTrackingMode != want {
+                v.contentInset = p.running ? UIEdgeInsets(top: v.bounds.height * 0.35, left: 0, bottom: 0, right: 0) : .zero
+                v.setUserTrackingMode(want, animated: true, completionHandler: nil)
             }
-            var arrow = Path()
-            arrow.move(to: at(14, 0))
-            arrow.addLine(to: at(11, 2.5))
-            arrow.addLine(to: at(4, .pi))
-            arrow.addLine(to: at(11, -2.5))
-            arrow.closeSubpath()
-            ctx.fill(arrow, with: .color(.blue))
-            ctx.stroke(arrow, with: .color(.white), lineWidth: 2.5)
+            wasRunning = p.running
         }
+
+        /// The user moved the map: stop following until the location button.
+        func mapView(_ v: MLNMapView, didChange mode: MLNUserTrackingMode, animated: Bool) {
+            if mode == .none, parent.follow {
+                DispatchQueue.main.async { self.parent.follow = false }
+            }
+        }
+
     }
 }

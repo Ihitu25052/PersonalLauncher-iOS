@@ -66,3 +66,6 @@
 - Nav: 2 chế độ chính: "OSM tự chỉ đường trong app" (Valhalla, thay chế độ Apple Maps; bản đồ OSM trên màn hình điện thoại, điểm đến, tuyến, danh sách các bước) và "Đọc màn hình Google Maps / Yandex". Cài đặt cũ "apple" tự đổi sang "osm".
 - Nav: Kẹt xe TomTom trong chế độ OSM (mặc định tắt; khóa API người dùng tự dán trong Cài đặt, không nằm trong mã): đoạn chậm cam, kẹt đỏ; kẹt nặng thì thử tuyến tránh, chỉ đổi khi nhanh hơn.
 - NavCore đồng bộ (Traffic.swift, Plan steps/avoid, SourceID osm_valhalla). Chưa thử trên máy thật.
+
+## 0.4.118 build 17 — R11X (Nether Navigation 1.6.1 b42)
+- Nav: màn hình chính dùng bản đồ OSM đầy đủ (MapLibre 6.31.0 + style OpenFreeMap liberty, tên đường theo tiếng địa phương) ở cả 2 chế độ (OSM và đọc màn hình Google/Yandex), bỏ Apple Maps; tuyến, đoạn kẹt TomTom, điểm đến vẽ đè lên. Đồng hồ giữ nguyên. Chưa thử trên máy thật.

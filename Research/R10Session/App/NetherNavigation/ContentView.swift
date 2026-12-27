@@ -6,25 +6,12 @@ struct PLNNContentView: View {
     @EnvironmentObject var model: PLNNNavModel
     @State private var showSettings = false
     @State private var showSteps = false
-    @State private var camera: MapCameraPosition = .userLocation(followsHeading: true, fallback: .automatic)
 
     var body: some View {
         VStack(spacing: 0) {
             if model.running { PLNNTurnCard() }
-            if model.usesOsm {
-                PLNNOsmMapView()
-            } else {
-            Map(position: $camera) {
-                UserAnnotation()
-                if !model.usesGoogleScreen, let r = model.mkRoute { MapPolyline(r.polyline).stroke(.cyan, lineWidth: 6) }
-                if let d = model.destination { Marker(d.name ?? "Đích", coordinate: d.placemark.coordinate) }
-                // Google source: the route ahead the watch draws (Google's line matched to the map)
-                if model.usesGoogleScreen, model.shownRoute.count >= 2 {
-                    MapPolyline(coordinates: model.shownRoute).stroke(.cyan, lineWidth: 6)
-                }
-            }
-            .mapControls { MapUserLocationButton(); MapCompass() }
-            }
+            // both modes: the full OSM map (Master, 2026-12-27), route / jams / destination over it
+            PLNNOsmMapView()
             controls
         }
         .sheet(isPresented: $showSettings) { PLNNSettingsView().environmentObject(model) }
