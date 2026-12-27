@@ -19,6 +19,31 @@ final class PlanTests: XCTestCase {
         XCTAssertTrue(q.contains(#""lat":21.0285"#))
     }
 
+    func testSteps() {
+        // plan.encode_polyline of the five points in test_plan.test_steps
+        let shape = "_sv`g@_cuggEo}@?o}@??o}@?o}@"
+        let pts = Plan.decodePolyline(shape)
+        XCTAssertEqual(pts.count, 5)
+        let js = """
+        {"trip":{"summary":{"length":0.43,"time":95.4},"legs":[{"shape":"\(shape)","maneuvers":[
+         {"type":1,"instruction":"Drive north on Phố Huế.","street_names":["Phố Huế"],"begin_shape_index":0,"end_shape_index":2},
+         {"type":10,"instruction":"Turn right onto Hàng Bài.","street_names":["Hàng Bài"],"begin_shape_index":2,"end_shape_index":4},
+         {"type":4,"instruction":"You have arrived at your destination.","begin_shape_index":4,"end_shape_index":4}]}]}}
+        """
+        let r = Plan.parseSteps(Data(js.utf8))!
+        XCTAssertEqual(r.lengthM, 430)
+        XCTAssertEqual(r.timeS, 95)
+        XCTAssertEqual(r.steps.map(\.points.count), [3, 3, 1])
+        XCTAssertEqual(r.steps[1].road, "Hàng Bài")
+        XCTAssertEqual(r.steps[2].road, "")
+        let u = Plan.requestURL(from: (21, 105), to: (21.002, 105.002), mode: "car", steps: true)!
+        let q = URLComponents(url: u, resolvingAgainstBaseURL: false)!.queryItems!.first!.value!
+        XCTAssertTrue(q.contains(#""costing":"auto""#))
+        XCTAssertTrue(q.contains("maneuvers"))
+        let v = Plan.requestURL(from: (21, 105), to: (21.1, 105.1), avoid: [(21.05, 105.05)])!
+        XCTAssertTrue(v.absoluteString.contains("exclude_locations"))
+    }
+
     func testAhead() {
         let plan: [Plan.P] = [(0, 0), (0, 500), (600, 500), (600, 1500)]
         let r = Plan.ahead(plan, at: (5, 100))!

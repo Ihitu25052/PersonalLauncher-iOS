@@ -22,8 +22,10 @@ import UIKit
     @AppStorage("pl.nethernav.mode") var modeRaw = PLNNMapKitProvider.Mode.motorbike.rawValue
     @AppStorage("pl.nethernav.preM") var preM = 200
     @AppStorage("pl.nethernav.nowM") var nowM = 30
-    /// "apple": Apple Maps route in this app; "google": read Google Maps' screen (broadcast extension).
-    @AppStorage("pl.nethernav.source") var source = "apple" { didSet { sourceChanged() } }
+    /// "osm": this app routes on OpenStreetMap (Valhalla) and guides by itself (Master, 2026-12-27: it replaces the
+    /// Apple Maps mode); "google": read Google Maps' / Yandex's screen (broadcast extension). "apple" is still
+    /// understood (older installs) and turned into "osm" at start.
+    @AppStorage("pl.nethernav.source") var source = "osm" { didSet { sourceChanged() } }
     /// Google-screen source: lay OpenStreetMap roads (downloaded around the phone) under Google's.
     /// Google-screen source: metres across 200 px of the watch's map (smaller = more zoomed in).
     @AppStorage("pl.nethernav.mapScale09") var mapScale = 0 // 0.9: a new key, so auto zoom is on after the update
@@ -46,6 +48,15 @@ import UIKit
     @Published var destinationText = ""
     @Published private(set) var destination: MKMapItem?
     @Published private(set) var mkRoute: MKRoute?
+    /// OSM mode: the whole route, its length/time and the steps (Vietnamese line, metres from the start).
+    @Published private(set) var osmTrip: PLNNOsmTrip?
+    /// OSM mode: TomTom traffic on the route (Master, 2026-12-27): off by default, the user's own free API key.
+    @AppStorage("pl.nethernav.tomtomOn") var tomtomOn = false
+    @AppStorage("pl.nethernav.tomtomKey") var tomtomKey = ""
+    @Published private(set) var jams: [PLNNJam] = []
+    @Published private(set) var trafficInfo: String?
+    private var trafficAt = Date.distantPast
+    private var trafficTask: Task<Void, Never>?
     /// OSM route of the whole trip (Valhalla), only to draw on the watch; Google's screen still guides (Master).
     @Published private(set) var planInfo: String?
     private var plan: [(lat: Double, lon: Double)] = []
@@ -104,6 +115,9 @@ import UIKit
     private var lastPose = Date.distantPast
     private var lastQuery = Date.distantPast
     private var vectorCourse: Double?
+    /// The OSM roads the watch gets (trip frame, metres east/north of mapOrigin): the phone's own OSM map draws them.
+    var mapOrigin: (lat: Double, lon: Double)? { vector.world.origin }
+    var mapLines: [Vector.Line] { vector.world.lines }
     /// "3/4 ô trên đồng hồ" for Settings.
     @Published private(set) var vectorInfo = "chưa có"
 
@@ -122,6 +136,7 @@ import UIKit
 
     override init() {
         super.init()
+        if source == "apple" { source = "osm" } // 1.6: the Apple Maps mode became the OSM mode
         if mapScale > 500 { mapScale = 500 } // 1.3.1: the watch map zooms 60–500 m (500 m only above 60 km/h in auto)
         lm.delegate = self
         lm.desiredAccuracy = kCLLocationAccuracyBestForNavigation
@@ -164,6 +179,9 @@ import UIKit
     }
 
     var usesGoogleScreen: Bool { source == "google" }
+    var usesOsm: Bool { source != "google" }
+    /// Any route for Start / Chạy thử (OSM's or, in older paths, Apple's).
+    var hasRoute: Bool { osmTrip != nil || mkRoute != nil }
 
     private var screenPaused = false
 
@@ -280,11 +298,84 @@ import UIKit
             destination = item
             plan = []
             guard let here else { throw PLNNNavError.noGPS }
-            fetchPlan(from: here)
+            if usesGoogleScreen { fetchPlan(from: here) } // OSM mode: the route itself is the drawn one
             try await route(from: here, to: item)
+            jams = []
+            checkTraffic(force: true)
             if start { self.start() }
         } catch {
             self.error = message(error)
+        }
+    }
+
+    /// OSM mode with TomTom on: asks TomTom about the road at points ahead on the route (at most every 5 min while
+    /// riding), colours slow/jammed parts, and when a jam lies ahead asks Valhalla for a route around it, taken if
+    /// it is quicker than this one with the jam's delay counted.
+    func checkTraffic(force: Bool) {
+        guard usesOsm, tomtomOn, !tomtomKey.isEmpty, trafficTask == nil, let trip = osmTrip, let dest = destination,
+              force || Date().timeIntervalSince(trafficAt) > 300 else { return }
+        trafficAt = Date()
+        let key = tomtomKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        let route = trip.coords.map { (lat: $0.latitude, lon: $0.longitude) }
+        let skip = guidance?.s ?? 0
+        let oldTime = Double(trip.timeS)
+        trafficTask = Task { [weak self] in
+            var found: [PLNNJam] = [], heavy: [(lat: Double, lon: Double)] = []
+            var segs: [(lengthM: Double, freeKmh: Double, ratio: Double)] = []
+            var answered = 0, refused = false
+            for p in Traffic.samplePoints(route, skipM: skip) {
+                guard let url = Traffic.url(lat: p.lat, lon: p.lon, key: key),
+                      let res = try? await URLSession.shared.data(from: url) else { continue }
+                let code = (res.1 as? HTTPURLResponse)?.statusCode ?? 0
+                if code == 403 || code == 401 { refused = true; break }
+                guard code == 200, let f = Traffic.parseFlow(res.0) else { continue }
+                answered += 1
+                if f.level > 0 {
+                    found.append(PLNNJam(level: f.level,
+                                     coords: f.points.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }))
+                }
+                if f.level == 2 {
+                    heavy.append(p)
+                    segs.append((Traffic.length(f.points), f.freeKmh, f.ratio))
+                }
+            }
+            guard let self else { return }
+            self.trafficTask = nil
+            self.jams = found
+            if refused {
+                self.trafficInfo = "TomTom từ chối khóa API (kiểm tra lại khóa)"
+                return
+            }
+            if answered == 0 {
+                self.trafficInfo = "Không hỏi được TomTom (mạng, hoặc chưa phủ nơi này)"
+                return
+            }
+            let delay = Traffic.delayS(segs)
+            self.trafficInfo = found.isEmpty ? "Đường thông thoáng (\(answered) điểm)"
+                : "\(found.filter { $0.level == 2 }.count) đoạn kẹt, \(found.filter { $0.level == 1 }.count) đoạn chậm"
+                    + (delay >= 30 ? ", chậm thêm khoảng \(Int(delay / 60) + 1) phút" : "")
+            // a jam ahead worth more than a minute: try a route around it
+            guard !heavy.isEmpty, delay >= 60, let here = self.location?.coordinate else { return }
+            let before = self.osmTrip
+            let beforeGuidance = self.guidance
+            do {
+                try await self.route(from: here, to: dest, avoid: Array(heavy.prefix(10)))
+                if let t = self.osmTrip, Double(t.timeS) + 30 < oldTime - skip / 8 + delay {
+                    self.trafficInfo = (self.trafficInfo ?? "") + " · đã đổi sang tuyến tránh kẹt"
+                    self.jams = []
+                } else {
+                    // not quicker: keep the first route
+                    self.osmTrip = before
+                    self.guidance = beforeGuidance
+                    if let b = before {
+                        self.plan = b.coords.map { (lat: $0.latitude, lon: $0.longitude) }
+                        self.remainM = b.lengthM
+                    }
+                }
+            } catch {
+                self.osmTrip = before
+                self.guidance = beforeGuidance
+            }
         }
     }
 
@@ -314,9 +405,32 @@ import UIKit
         }
     }
 
-    private func route(from: CLLocationCoordinate2D, to item: MKMapItem) async throws {
-        let (r, mk) = try await PLNNMapKitProvider.route(from: from, to: item, mode: mode)
-        mkRoute = mk
+    private func route(from: CLLocationCoordinate2D, to item: MKMapItem,
+                       avoid: [(lat: Double, lon: Double)] = []) async throws {
+        let r: Route
+        if usesOsm {
+            // OSM mode: Valhalla (free, OpenStreetMap) routes and names the turns; the guidance engine is the same
+            let to = item.placemark.coordinate
+            guard let url = Plan.requestURL(from: (from.latitude, from.longitude), to: (to.latitude, to.longitude),
+                                            mode: mode.rawValue, steps: true, avoid: avoid)
+            else { throw PLNNNavError.osmRoute }
+            var req = URLRequest(url: url)
+            req.timeoutInterval = 20
+            guard let res = try? await URLSession.shared.data(for: req),
+                  (res.1 as? HTTPURLResponse)?.statusCode == 200, let p = Plan.parseSteps(res.0)
+            else { throw PLNNNavError.osmRoute }
+            r = Route(steps: p.steps, source: .osmValhalla, transport: mode.rawValue)
+            mkRoute = nil
+            // the drawn route of the whole trip is this one too (only where Google is not guiding)
+            plan = p.steps.flatMap(\.points).map { (lat: $0.lat, lon: $0.lon) }
+            planSeg = 0
+            osmTrip = PLNNOsmTrip(coords: plan.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) },
+                              lengthM: p.lengthM, timeS: p.timeS, steps: [])
+        } else {
+            let (ar, mk) = try await PLNNMapKitProvider.route(from: from, to: item, mode: mode)
+            r = ar
+            mkRoute = mk
+        }
         if var g = guidance {
             g.enc = enc
             try g.setRoute(r)
@@ -324,7 +438,17 @@ import UIKit
         } else {
             guidance = try Guidance(route: r, encoder: enc, preM: preM, nowM: nowM)
         }
-        remainM = Int(mk.distance)
+        if let g = guidance, var t = osmTrip, usesOsm {
+            t.steps = g.mans.map { m in
+                PLNNOsmTrip.Line(text: ViGuide.guide(instruction: m.instruction, road: m.road, kind: Int(m.kind.code),
+                                                 exit: m.exit),
+                             kind: m.kind, atM: Int(m.s))
+            }
+            osmTrip = t
+            remainM = t.lengthM
+        } else if let mk = mkRoute {
+            remainM = Int(mk.distance)
+        }
     }
 
     // MARK: trip
@@ -366,6 +490,9 @@ import UIKit
         plan = []
         planInfo = nil
         mkRoute = nil
+        osmTrip = nil
+        jams = []
+        trafficInfo = nil
         guidance = nil
         destinationText = ""
         error = nil
@@ -445,6 +572,7 @@ import UIKit
         watch.send(msgs)
         if msgs.contains(where: { $0.first == MsgType.alert.rawValue }) { phoneHaptic() }
         if g.state == .arrived { stop() }
+        checkTraffic(force: false)
         if g.needsReroute, !demo, Date().timeIntervalSince(lastReroute) > 15, let dest = destination {
             lastReroute = Date()
             Task {
@@ -475,7 +603,7 @@ import UIKit
     // MARK: 1.0 vector map
 
     /// The watch draws the roads itself: Google source with style "vector", or the Apple source with appleVector.
-    var usesVector: Bool { usesGoogleScreen ? mapStyle == "vector" : appleVector }
+    var usesVector: Bool { usesGoogleScreen ? mapStyle == "vector" : (usesOsm || appleVector) }
 
     /// Tile (when due), pose (about once a second) and route for the rider at loc; QUERY while the watch has not
     /// said what its tile slots hold (an older Nav on the watch never says: it then shows the route line only).
@@ -832,11 +960,33 @@ import UIKit
     }
 }
 
+/// A slow (1) or jammed (2) stretch from TomTom, drawn on the phone's OSM map.
+struct PLNNJam {
+    var level: Int
+    var coords: [CLLocationCoordinate2D]
+}
+
+/// OSM mode: the trip as the phone's own screen shows it.
+struct PLNNOsmTrip {
+    struct Line: Identifiable {
+        var id: Int { atM }
+        var text: String
+        var kind: ManeuverKind
+        var atM: Int
+    }
+    var coords: [CLLocationCoordinate2D]
+    var lengthM: Int
+    var timeS: Int
+    var steps: [Line]
+}
+
 enum PLNNNavError: Error {
     case noGPS
+    case osmRoute
     var text: String {
         switch self {
         case .noGPS: "Chưa có vị trí GPS. Cho phép vị trí và thử lại."
+        case .osmRoute: "Không tìm được đường trên OSM (mạng hoặc máy chủ Valhalla). Ở Nga thử bật VPN."
         }
     }
 }

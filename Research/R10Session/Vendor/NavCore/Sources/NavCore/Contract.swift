@@ -85,7 +85,7 @@ public enum NavState: String, Sendable {
 
 public enum SourceID: String, Sendable {
     case unknown, appleMapKit = "apple_mapkit", googleScreen = "google_screen", googleNavSDK = "google_navsdk"
-    case replay
+    case osmValhalla = "osm_valhalla", replay
 
     public var code: UInt8 {
         switch self {
@@ -93,6 +93,7 @@ public enum SourceID: String, Sendable {
         case .appleMapKit: 1
         case .googleScreen: 2
         case .googleNavSDK: 3
+        case .osmValhalla: 4
         case .replay: 9
         }
     }

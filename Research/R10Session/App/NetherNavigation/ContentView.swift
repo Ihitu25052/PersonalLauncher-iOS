@@ -5,11 +5,15 @@ import SwiftUI
 struct PLNNContentView: View {
     @EnvironmentObject var model: PLNNNavModel
     @State private var showSettings = false
+    @State private var showSteps = false
     @State private var camera: MapCameraPosition = .userLocation(followsHeading: true, fallback: .automatic)
 
     var body: some View {
         VStack(spacing: 0) {
             if model.running { PLNNTurnCard() }
+            if model.usesOsm {
+                PLNNOsmMapView()
+            } else {
             Map(position: $camera) {
                 UserAnnotation()
                 if !model.usesGoogleScreen, let r = model.mkRoute { MapPolyline(r.polyline).stroke(.cyan, lineWidth: 6) }
@@ -20,9 +24,11 @@ struct PLNNContentView: View {
                 }
             }
             .mapControls { MapUserLocationButton(); MapCompass() }
+            }
             controls
         }
         .sheet(isPresented: $showSettings) { PLNNSettingsView().environmentObject(model) }
+        .sheet(isPresented: $showSteps) { PLNNStepsView().environmentObject(model) }
     }
 
     @ViewBuilder private var controls: some View {
@@ -90,6 +96,17 @@ struct PLNNContentView: View {
             if let e = model.error { Text(e).font(.footnote).foregroundStyle(.red) }
             HStack {
                 if model.busy { ProgressView() }
+                if let t = model.osmTrip, !model.running {
+                    Button { showSteps = true } label: {
+                        Text("\(plnnKm(t.lengthM)) · \(max(1, t.timeS / 60)) phút · \(t.steps.count) bước").font(.subheadline)
+                    }
+                    Button { model.clearRoute() } label: { Image(systemName: "xmark.circle.fill") }
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel("Xóa tuyến đường")
+                } else if model.running, model.osmTrip != nil {
+                    Button { showSteps = true } label: { Label("Các bước", systemImage: "list.bullet") }
+                        .font(.subheadline)
+                }
                 if let r = model.mkRoute, !model.running {
                     Text("\(plnnKm(Int(r.distance))) · \(Int(r.expectedTravelTime / 60)) phút").font(.subheadline)
                     Button { model.clearRoute() } label: { Image(systemName: "xmark.circle.fill") }
@@ -108,9 +125,9 @@ struct PLNNContentView: View {
                 } else {
                     Button { model.start() } label: {
                         Label("Bắt đầu", systemImage: "location.north.line.fill").frame(maxWidth: .infinity)
-                    }.buttonStyle(.borderedProminent).disabled(model.mkRoute == nil)
+                    }.buttonStyle(.borderedProminent).disabled(!model.hasRoute)
                     Button { model.startDemo() } label: { Label("Chạy thử", systemImage: "play") }
-                        .buttonStyle(.bordered).disabled(model.mkRoute == nil)
+                        .buttonStyle(.bordered).disabled(!model.hasRoute)
                 }
             }
         }
@@ -183,19 +200,28 @@ struct PLNNSettingsView: View {
             Form {
                 Section("Nguồn chỉ đường") {
                     Picker("Nguồn", selection: $model.source) {
-                        Text("Apple Maps trong app").tag("apple")
+                        Text("OSM tự chỉ đường trong app").tag("osm")
                         Text("Đọc màn hình Google Maps / Yandex").tag("google")
                     }
                     .pickerStyle(.inline)
                     .labelsHidden()
                     Text(model.usesGoogleScreen
                          ? "Google Maps tự tìm đường (có chế độ xe máy). App đọc băng chỉ dẫn, số mét và đường đi trên màn hình qua tính năng phát màn hình của iOS; ảnh không được lưu hay gửi đi đâu. iOS hiện chấm đỏ khi đang phát."
-                         : "Apple Maps tìm đường ngay trong app, miễn phí.")
+                         : "App tự tìm đường trên OpenStreetMap (máy chủ Valhalla, miễn phí, xe máy tránh đường cao tốc), tự biết chỗ rẽ và số mét. Màn hình điện thoại vẽ bản đồ OSM như đồng hồ. Tìm địa điểm theo tên vẫn dùng tìm kiếm của Apple; dán link Google Maps thì lấy tọa độ trong link.")
                         .font(.footnote).foregroundStyle(.secondary)
+                    if model.usesOsm {
+                        Toggle("Kẹt xe (TomTom)", isOn: $model.tomtomOn)
+                        if model.tomtomOn {
+                            SecureField("Khóa API TomTom", text: $model.tomtomKey)
+                                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                            Text("Hỏi TomTom tốc độ xe chạy ở các điểm trên tuyến (khoảng 5 phút một lần khi đang đi): đoạn chậm tô cam, đoạn kẹt tô đỏ trên bản đồ điện thoại; kẹt nặng thì app thử tìm tuyến tránh và chỉ đổi khi nhanh hơn. Khóa miễn phí tạo ở developer.tomtom.com (20.000 lượt/tháng), chỉ lưu trên điện thoại này. TomTom có dữ liệu ở Việt Nam, không có ở Nga.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                            if let t = model.trafficInfo { LabeledContent("Giao thông", value: t) }
+                        }
+                    }
                     if !model.usesGoogleScreen {
-                        Toggle("Bản đồ vector trên đồng hồ", isOn: $model.appleVector)
-                        if model.appleVector {
-                            Text("Đồng hồ tự vẽ đường phố (OpenStreetMap) quanh xe, xoay theo hướng đi, tuyến Apple tô xanh. Dùng được cả với Chạy thử. Cần Nav v13 trên đồng hồ. Dữ liệu bản đồ © OpenStreetMap contributors.")
+                        if model.usesVector {
+                            Text("Đồng hồ tự vẽ đường phố (OpenStreetMap) quanh xe, xoay theo hướng đi, tuyến tô xanh. Dùng được cả với Chạy thử. Cần Nav v13 trên đồng hồ. Dữ liệu bản đồ © OpenStreetMap contributors.")
                                 .font(.footnote).foregroundStyle(.secondary)
                             LabeledContent("Bản đồ vector", value: model.vectorInfo)
                             if let f = model.osmFit { LabeledContent("Tải bản đồ", value: f) }
@@ -383,6 +409,46 @@ struct PLNNNavInstallRow: View {
         }
         if let r = watch.installResult {
             Text(r).font(.footnote)
+        }
+    }
+}
+
+/// OSM mode: the trip's steps, as the watch will say them (Vietnamese line), with the metres between them.
+struct PLNNStepsView: View {
+    @EnvironmentObject var model: PLNNNavModel
+    @Environment(\.dismiss) var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if let t = model.osmTrip {
+                    Section {
+                        LabeledContent("Điểm đến", value: model.destination?.name ?? "Đích")
+                        LabeledContent("Quãng đường", value: plnnKm(t.lengthM))
+                        LabeledContent("Thời gian", value: "\(max(1, t.timeS / 60)) phút")
+                    }
+                    Section("Các bước") {
+                        ForEach(Array(t.steps.enumerated()), id: \.offset) { i, st in
+                            HStack(spacing: 12) {
+                                Image(systemName: plnnSymbol(st.kind)).font(.title3).frame(width: 30)
+                                VStack(alignment: .leading) {
+                                    Text(st.text)
+                                    if i + 1 < t.steps.count {
+                                        Text("rồi đi \(plnnKm(t.steps[i + 1].atM - st.atM))")
+                                            .font(.caption).foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Section { Text("Tuyến: OpenStreetMap / Valhalla. Dữ liệu bản đồ © OpenStreetMap contributors.")
+                        .font(.footnote).foregroundStyle(.secondary) }
+                } else {
+                    Text("Chưa có tuyến đường.")
+                }
+            }
+            .navigationTitle("Tuyến đường")
+            .toolbar { Button("Xong") { dismiss() } }
         }
     }
 }

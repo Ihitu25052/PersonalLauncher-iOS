@@ -11,16 +11,51 @@ public enum Plan {
     public static let aheadM = 900.0
     static let backSegs = 2
 
-    public static func requestURL(from: (lat: Double, lon: Double), to: (lat: Double, lon: Double)) -> URL? {
+    /// Valhalla costing for the app's travel mode (plan.COSTING).
+    public static func costing(_ mode: String) -> String {
+        ["motorbike": "motor_scooter", "car": "auto", "walking": "pedestrian"][mode] ?? "motor_scooter"
+    }
+
+    /// steps: the OSM mode (Master, 2026-12-27) also wants Valhalla's manoeuvres (English text; the watch's
+    /// Vietnamese line is made from the kind and the street, ViGuide).
+    public static func requestURL(from: (lat: Double, lon: Double), to: (lat: Double, lon: Double),
+                                  mode: String = "motorbike", steps: Bool = false,
+                                  avoid: [(lat: Double, lon: Double)] = []) -> URL? {
         func r(_ v: Double) -> Double { (v * 1e6).rounded() / 1e6 }
-        let body: [String: Any] = [
+        var body: [String: Any] = [
             "locations": [["lat": r(from.lat), "lon": r(from.lon)], ["lat": r(to.lat), "lon": r(to.lon)]],
-            "costing": "motor_scooter", "directions_type": "none",
+            "costing": costing(mode), "directions_type": steps ? "maneuvers" : "none",
         ]
+        if steps { body["directions_options"] = ["language": "en-US", "units": "kilometers"] }
+        // TomTom's jams: places Valhalla keeps the route away from
+        if !avoid.isEmpty { body["exclude_locations"] = avoid.map { ["lat": r($0.lat), "lon": r($0.lon)] } }
         guard let d = try? JSONSerialization.data(withJSONObject: body, options: [.sortedKeys]),
               let s = String(data: d, encoding: .utf8), var c = URLComponents(string: valhalla) else { return nil }
         c.queryItems = [URLQueryItem(name: "json", value: s)]
         return c.url
+    }
+
+    /// Valhalla's route as guidance steps (each from its manoeuvre to the next), the trip's length (m) and time (s);
+    /// nil when the answer holds no route. Twin of plan.parse_steps.
+    public static func parseSteps(_ data: Data) -> (steps: [Step], lengthM: Int, timeS: Int)? {
+        guard let js = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let trip = js["trip"] as? [String: Any], let legs = trip["legs"] as? [[String: Any]] else { return nil }
+        var steps: [Step] = []
+        for leg in legs {
+            let shape = decodePolyline(leg["shape"] as? String ?? "")
+            for m in leg["maneuvers"] as? [[String: Any]] ?? [] {
+                let a = max(0, m["begin_shape_index"] as? Int ?? 0)
+                let b = min(shape.count - 1, m["end_shape_index"] as? Int ?? 0)
+                let pts: [LatLon] = a <= b ? Array(shape[a...b]).map { ($0.lat, $0.lon) } : []
+                let names = (m["street_names"] as? [String]) ?? (m["begin_street_names"] as? [String]) ?? []
+                steps.append(Step(points: pts, instruction: m["instruction"] as? String ?? "", road: names.first ?? ""))
+            }
+        }
+        guard !steps.isEmpty else { return nil }
+        let summ = trip["summary"] as? [String: Any] ?? [:]
+        let len = (summ["length"] as? Double) ?? Double(summ["length"] as? Int ?? 0)
+        let time = (summ["time"] as? Double) ?? Double(summ["time"] as? Int ?? 0)
+        return (steps, Int((len * 1000).rounded()), Int(time.rounded()))
     }
 
     /// Google's encoded polyline (Valhalla uses 6 digits) -> [(lat, lon)].

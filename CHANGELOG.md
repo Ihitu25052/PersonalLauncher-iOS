@@ -61,3 +61,8 @@
 - Info.plist: location + Bluetooth usage strings, background modes location and bluetooth-central.
 - Destination link: `pllauncher-session://nethernav/go?text=…[&start=1]` (replaces `nethernav://go` inside the launcher).
 - CI: NavCore swift test, checks the appex and nav-dyn.wp2app are packaged. Device: NOT TESTED.
+
+## 0.4.117 build 16 — R11W (Nether Navigation 1.6.0 b41, nav-dyn v16)
+- Nav: 2 chế độ chính: "OSM tự chỉ đường trong app" (Valhalla, thay chế độ Apple Maps; bản đồ OSM trên màn hình điện thoại, điểm đến, tuyến, danh sách các bước) và "Đọc màn hình Google Maps / Yandex". Cài đặt cũ "apple" tự đổi sang "osm".
+- Nav: Kẹt xe TomTom trong chế độ OSM (mặc định tắt; khóa API người dùng tự dán trong Cài đặt, không nằm trong mã): đoạn chậm cam, kẹt đỏ; kẹt nặng thì thử tuyến tránh, chỉ đổi khi nhanh hơn.
+- NavCore đồng bộ (Traffic.swift, Plan steps/avoid, SourceID osm_valhalla). Chưa thử trên máy thật.
