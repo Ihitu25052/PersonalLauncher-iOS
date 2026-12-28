@@ -2,6 +2,7 @@ name: R10 Session Lab
 on:
   push:
     branches: ['r10-session-lab-*', 'claude/project-thread-*']
+    paths-ignore: ['Research/IPALab/**', '.github/workflows/ipa-lab.yml', 'AGENTS.md']
 permissions:
   contents: read
 jobs:

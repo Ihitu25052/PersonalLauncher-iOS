@@ -1,0 +1,43 @@
+name: PLIPALab
+options:
+  deploymentTarget:
+    iOS: "18.0"
+packages:
+  OpenSSL:
+    url: https://github.com/krzyzanowskim/OpenSSL
+    exactVersion: 3.6.2000
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CLANG_CXX_LANGUAGE_STANDARD: "c++17"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+targets:
+  PLIPALab:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Signer
+      - path: Vendor/zsign
+        excludes: ["LICENSE"]
+        compilerFlags: "-w"
+      # Built by CI before xcodegen runs. Base64 so that no installer signs it on the way to the phone.
+      - path: Generated/probe.b64
+        buildPhase: resources
+    dependencies:
+      - package: OpenSSL
+        product: OpenSSL
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.personal.launcher.ipalab
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "PL IPA Lab"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        SWIFT_OBJC_BRIDGING_HEADER: Signer/PLSigner.h
+        HEADER_SEARCH_PATHS: "$(SRCROOT)/Vendor/zsign $(SRCROOT)/Vendor/zsign/common $(SRCROOT)/Signer"
