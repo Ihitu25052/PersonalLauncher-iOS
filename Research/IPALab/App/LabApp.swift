@@ -29,7 +29,7 @@ struct LabView: View {
                         }
                     }
                 } header: { Text("1. Chứng chỉ") } footer: {
-                    Text("Chỉ lưu trong Keychain của iPhone này.")
+                    Text("Chỉ lưu trong Keychain của iPhone này. Lưu xong, hãy xóa file .p12 trong app Tệp.")
                 }
                 Section {
                     Button("Ký và nạp thử") {

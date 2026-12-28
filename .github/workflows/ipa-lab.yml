@@ -35,6 +35,7 @@ jobs:
           APP="$RUNNER_TEMP/build/Build/Products/Release-iphoneos/PLIPALab.app"
           test -f "$APP/PLIPALab" && test -f "$APP/probe.b64" && test -d "$APP/Frameworks/OpenSSL.framework"
           /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist" | grep -qx com.personal.launcher.ipalab
+          /usr/libexec/PlistBuddy -c 'Print UIFileSharingEnabled' "$APP/Info.plist" | grep -qx true
           mkdir -p "$GITHUB_WORKSPACE/dist" "$RUNNER_TEMP/ipa/Payload"
           ditto "$APP" "$RUNNER_TEMP/ipa/Payload/PLIPALab.app"
           (cd "$RUNNER_TEMP/ipa" && zip -qry "$GITHUB_WORKSPACE/dist/PLIPALab-unsigned.ipa" Payload)
