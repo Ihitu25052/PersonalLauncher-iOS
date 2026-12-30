@@ -12,6 +12,7 @@ struct PLNNContentView: View {
             if model.running { PLNNTurnCard() }
             // both modes: the full OSM map (Master, 2026-12-27), route / jams / destination over it
             PLNNOsmMapView()
+                .overlay(alignment: .topLeading) { if !model.running { modePicker } }
             controls
         }
         .sheet(isPresented: $showSettings) { PLNNSettingsView().environmentObject(model) }
@@ -109,6 +110,10 @@ struct PLNNContentView: View {
                     Button(role: .destructive) { model.stop() } label: {
                         Label("Dừng", systemImage: "stop.fill").frame(maxWidth: .infinity)
                     }.buttonStyle(.borderedProminent)
+                } else if model.usesTransit {
+                    Button { if let d = model.destination { model.openGoogle(to: d.placemark.coordinate) } } label: {
+                        Label("Mở Google Maps (xe buýt / tàu)", systemImage: "bus.fill").frame(maxWidth: .infinity)
+                    }.buttonStyle(.borderedProminent).disabled(model.destination == nil)
                 } else {
                     Button { model.start() } label: {
                         Label("Bắt đầu", systemImage: "location.north.line.fill").frame(maxWidth: .infinity)
@@ -120,6 +125,23 @@ struct PLNNContentView: View {
         }
         .padding()
         .background(.bar)
+    }
+
+    /// Travel mode on the main screen (Master, 2026-12-30); changing it finds the route again.
+    private var modePicker: some View {
+        HStack(spacing: 2) {
+            ForEach(PLNNMapKitProvider.Mode.allCases) { m in
+                Button { model.modeRaw = m.rawValue } label: {
+                    Image(systemName: m.symbol).font(.body.weight(.semibold)).frame(width: 40, height: 34)
+                        .foregroundStyle(model.mode == m ? Color.white : Color.primary)
+                        .background(model.mode == m ? Color.accentColor : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+                }
+                .accessibilityLabel(m.label)
+            }
+        }
+        .padding(3)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+        .padding(8)
     }
 
     private var watchBadge: some View {
@@ -282,7 +304,7 @@ struct PLNNSettingsView: View {
                     }
                 }
                 Section("Dẫn đường") {
-                    Picker("Phương tiện (Apple Maps)", selection: $model.modeRaw) {
+                    Picker("Phương tiện", selection: $model.modeRaw) {
                         ForEach(PLNNMapKitProvider.Mode.allCases) { Text($0.label).tag($0.rawValue) }
                     }
                     Stepper("Báo trước: \(model.preM) m", value: $model.preM, in: 50...500, step: 50)
@@ -291,7 +313,9 @@ struct PLNNSettingsView: View {
                     if model.guideOn && !model.guideShown.isEmpty {
                         LabeledContent("Đang hiện", value: model.guideShown)
                     }
-                    Text("Nguồn đường: Apple Maps (miễn phí). Apple không có chế độ xe máy; chế độ Xe máy dùng đường ô tô và tránh cao tốc.")
+                    Text(model.usesGoogleScreen
+                         ? "Chế độ đọc Google: Google Maps chỉ đường; nút Chỉ đường mở Google Maps theo phương tiện đã chọn."
+                         : "Chế độ OSM: tuyến do Valhalla (OpenStreetMap, miễn phí) tìm, có xe máy, ô tô và đi bộ. Xe buýt / tàu: chưa có máy chủ miễn phí nào chỉ đường xe buýt từ OSM, nên app mở Google Maps để dẫn.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 Section("Rung, tiếng và màn hình") {

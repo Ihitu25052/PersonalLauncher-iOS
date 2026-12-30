@@ -72,3 +72,6 @@
 
 ## 0.4.119 build 18 — R11Y (Nether Navigation 1.6.2 b43)
 - Nav: chạm vào bản đồ điện thoại để chọn một điểm: thẻ hiện tên địa điểm và loại chỗ (từ OSM), địa chỉ (Apple), khoảng cách; nút "Chỉ đường" (chế độ OSM: tìm tuyến và bắt đầu đi; chế độ Google: đặt điểm đến và mở Google Maps dẫn đường xe máy) và "Xem tuyến". Chưa thử trên máy thật.
+
+## 0.4.120 build 19 — R11Z (Nether Navigation 1.6.3 b44)
+- Nav: nút chọn phương tiện ngay trên bản đồ màn hình chính (xe máy, ô tô, đi bộ, xe buýt / tàu); đổi phương tiện thì tự tìm lại tuyến. Xe buýt / tàu: app mở Google Maps dẫn đường (không có máy chủ OSM miễn phí chỉ đường xe buýt). Nút Chỉ đường ở chế độ Google mở Google Maps theo phương tiện đã chọn. Sửa chữ "(Apple Maps)" trong Cài đặt. Chưa thử trên máy thật.

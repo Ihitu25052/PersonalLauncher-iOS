@@ -19,7 +19,8 @@ import UIKit
     @AppStorage("pl.nethernav.keepAwake") var keepAwake = true { didSet { applyKeepAwake() } }
     /// Connect to the watch when the app opens (it then reconnects on its own whenever the link drops).
     @AppStorage("pl.nethernav.autoWatch") var autoWatch = true
-    @AppStorage("pl.nethernav.mode") var modeRaw = PLNNMapKitProvider.Mode.motorbike.rawValue
+    /// Travel mode, picked on the main map (Master, 2026-12-30): changing it finds the route again.
+    @AppStorage("pl.nethernav.mode") var modeRaw = PLNNMapKitProvider.Mode.motorbike.rawValue { didSet { modeChanged() } }
     @AppStorage("pl.nethernav.preM") var preM = 200
     @AppStorage("pl.nethernav.nowM") var nowM = 30
     /// "osm": this app routes on OpenStreetMap (Valhalla) and guides by itself (Master, 2026-12-27: it replaces the
@@ -185,6 +186,34 @@ import UIKit
 
     private var screenPaused = false
 
+    /// Public transport: no free OSM router here has bus/train timetables, so Google Maps guides it.
+    var usesTransit: Bool { mode == .transit }
+
+    private func modeChanged() {
+        guard !running, let dest = destination else { return }
+        if usesTransit {
+            mkRoute = nil
+            osmTrip = nil
+            jams = []
+            plan = []
+            return
+        }
+        Task {
+            busy = true
+            error = nil
+            defer { busy = false }
+            do { try await useDestination(dest, start: false) } catch { self.error = message(error) }
+        }
+    }
+
+    /// Google Maps' own guidance to the destination in the picked mode.
+    func openGoogle(to c: CLLocationCoordinate2D) {
+        guard let url = URL(string: String(format: "https://www.google.com/maps/dir/?api=1&destination=%.6f,%.6f",
+                                           c.latitude, c.longitude)
+                            + "&travelmode=\(mode.googleTravel)&dir_action=navigate") else { return }
+        UIApplication.shared.open(url)
+    }
+
     private func sourceChanged() {
         if usesGoogleScreen {
             screen.start()
@@ -310,12 +339,8 @@ import UIKit
         error = nil
         defer { busy = false }
         do {
-            try await useDestination(item, start: start && usesOsm)
-            if start, usesGoogleScreen,
-               let url = URL(string: String(format: "https://www.google.com/maps/dir/?api=1&destination=%.6f,%.6f"
-                                            + "&travelmode=two-wheeler&dir_action=navigate", c.latitude, c.longitude)) {
-                await UIApplication.shared.open(url)
-            }
+            try await useDestination(item, start: start && usesOsm && !usesTransit)
+            if start, usesGoogleScreen || usesTransit { openGoogle(to: c) }
         } catch {
             self.error = message(error)
         }
@@ -327,6 +352,7 @@ import UIKit
             destination = item
             plan = []
             guard let here else { throw PLNNNavError.noGPS }
+            if usesTransit { return } // Google Maps guides public transport
             if usesGoogleScreen { fetchPlan(from: here) } // OSM mode: the route itself is the drawn one
             try await route(from: here, to: item)
             jams = []
@@ -410,7 +436,8 @@ import UIKit
     func fetchPlan(from: CLLocationCoordinate2D) {
         guard let to = destination?.placemark.coordinate, planTask == nil,
               Date().timeIntervalSince(planAsked) > 20,
-              let url = Plan.requestURL(from: (from.latitude, from.longitude), to: (to.latitude, to.longitude))
+              let url = Plan.requestURL(from: (from.latitude, from.longitude), to: (to.latitude, to.longitude),
+                                        mode: mode.rawValue)
         else { return }
         planAsked = Date()
         planTask = Task { [weak self] in

@@ -6,13 +6,31 @@ import NavCore
 /// highways avoided is the closest, "walking" for short trips through alleys.
 enum PLNNMapKitProvider {
     enum Mode: String, CaseIterable, Identifiable {
-        case motorbike, car, walking
+        case motorbike, car, walking, transit
         var id: String { rawValue }
         var label: String {
             switch self {
-            case .motorbike: "Xe máy (ô tô, tránh cao tốc)"
+            case .motorbike: "Xe máy"
             case .car: "Ô tô"
             case .walking: "Đi bộ"
+            case .transit: "Xe buýt / tàu"
+            }
+        }
+        var symbol: String {
+            switch self {
+            case .motorbike: "scooter"
+            case .car: "car.fill"
+            case .walking: "figure.walk"
+            case .transit: "bus.fill"
+            }
+        }
+        /// Google Maps' travelmode for this mode (its own guidance: the Google mode, and public transport).
+        var googleTravel: String {
+            switch self {
+            case .motorbike: "two-wheeler"
+            case .car: "driving"
+            case .walking: "walking"
+            case .transit: "transit"
             }
         }
     }
