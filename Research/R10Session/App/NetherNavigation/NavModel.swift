@@ -293,8 +293,37 @@ import UIKit
         error = nil
         defer { busy = false }
         do {
+            let item = try await PLNNMapKitProvider.resolve(input, near: location?.coordinate)
+            try await useDestination(item, start: start)
+        } catch {
+            self.error = message(error)
+        }
+    }
+
+    /// A place tapped on the phone's map (Master, 2026-12-30): "Chỉ đường" there. OSM mode routes and starts the
+    /// trip; the Google mode sets it as the destination (for the drawn route) and opens Google Maps' guidance to it.
+    func go(to c: CLLocationCoordinate2D, name: String?, start: Bool) async {
+        let item = MKMapItem(placemark: MKPlacemark(coordinate: c))
+        item.name = name ?? String(format: "%.5f, %.5f", c.latitude, c.longitude)
+        destinationText = name ?? String(format: "%.6f,%.6f", c.latitude, c.longitude)
+        busy = true
+        error = nil
+        defer { busy = false }
+        do {
+            try await useDestination(item, start: start && usesOsm)
+            if start, usesGoogleScreen,
+               let url = URL(string: String(format: "https://www.google.com/maps/dir/?api=1&destination=%.6f,%.6f"
+                                            + "&travelmode=two-wheeler&dir_action=navigate", c.latitude, c.longitude)) {
+                await UIApplication.shared.open(url)
+            }
+        } catch {
+            self.error = message(error)
+        }
+    }
+
+    private func useDestination(_ item: MKMapItem, start: Bool) async throws {
+        do {
             let here = location?.coordinate
-            let item = try await PLNNMapKitProvider.resolve(input, near: here)
             destination = item
             plan = []
             guard let here else { throw PLNNNavError.noGPS }
@@ -303,8 +332,6 @@ import UIKit
             jams = []
             checkTraffic(force: true)
             if start { self.start() }
-        } catch {
-            self.error = message(error)
         }
     }
 

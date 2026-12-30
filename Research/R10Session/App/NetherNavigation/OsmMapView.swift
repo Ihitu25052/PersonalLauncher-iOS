@@ -12,13 +12,17 @@ import UIKit
 struct PLNNOsmMapView: View {
     @EnvironmentObject var model: PLNNNavModel
     @State private var follow = true
+    /// A place tapped on the map (Master, 2026-12-30): its card, with "Chỉ đường".
+    @State private var pick: PLNNMapPick?
 
     var body: some View {
         PLNNOsmMapRep(route: model.osmTrip?.coords ?? model.shownRoute,
                   jams: model.jams,
                   destination: model.destination?.placemark.coordinate,
                   running: model.running,
-                  follow: $follow)
+                  pickAt: pick?.coord,
+                  follow: $follow,
+                  onTap: { p in pick = p; if p != nil { lookUp() } })
             .ignoresSafeArea(edges: .horizontal)
             .overlay(alignment: .topTrailing) {
                 if !follow {
@@ -27,6 +31,103 @@ struct PLNNOsmMapView: View {
                         .accessibilityLabel("Về vị trí của tôi")
                 }
             }
+            .overlay(alignment: .bottom) {
+                if let p = pick { card(p).padding(10).transition(.move(edge: .bottom)) }
+            }
+    }
+
+    private func card(_ p: PLNNMapPick) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(p.name ?? p.address ?? "Điểm đã chọn").font(.headline).lineLimit(2)
+                    if let k = p.kind { Text(k).font(.subheadline).foregroundStyle(.secondary) }
+                    if p.name != nil, let a = p.address { Text(a).font(.caption).foregroundStyle(.secondary).lineLimit(2) }
+                    Text(info(p)).font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button { pick = nil } label: { Image(systemName: "xmark.circle.fill").font(.title2) }
+                    .foregroundStyle(.secondary).accessibilityLabel("Đóng")
+            }
+            HStack {
+                Button {
+                    let q = p
+                    pick = nil
+                    Task { await model.go(to: q.coord, name: q.name ?? q.address, start: true) }
+                } label: {
+                    Label("Chỉ đường", systemImage: "arrow.triangle.turn.up.right.diamond.fill").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(model.running)
+                Button {
+                    let q = p
+                    pick = nil
+                    Task { await model.go(to: q.coord, name: q.name ?? q.address, start: false) }
+                } label: { Text("Xem tuyến") }
+                .buttonStyle(.bordered)
+                .disabled(model.running)
+            }
+            if model.running { Text("Đang dẫn đường: dừng chuyến hiện tại trước.").font(.caption2).foregroundStyle(.secondary) }
+        }
+        .padding(12)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private func info(_ p: PLNNMapPick) -> String {
+        var out = String(format: "%.5f, %.5f", p.coord.latitude, p.coord.longitude)
+        if let l = model.location {
+            let d = l.distance(from: CLLocation(latitude: p.coord.latitude, longitude: p.coord.longitude))
+            out = (d < 1000 ? "\(Int(d)) m" : String(format: "%.1f km", d / 1000)) + " theo đường chim bay · " + out
+        }
+        return out
+    }
+
+    /// The address from Apple's reverse geocoder (free), added to the card when it answers.
+    private func lookUp() {
+        guard let p = pick else { return }
+        let c = p.coord
+        Task {
+            let pm = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: c.latitude, longitude: c.longitude),
+                                                                   preferredLocale: Locale(identifier: "vi_VN")).first
+            guard let pm, pick?.coord.latitude == c.latitude, pick?.coord.longitude == c.longitude else { return }
+            let parts = [pm.subThoroughfare.map { $0 + " " + (pm.thoroughfare ?? "") } ?? pm.thoroughfare,
+                         pm.subLocality, pm.locality ?? pm.subAdministrativeArea, pm.administrativeArea]
+            let a = parts.compactMap { $0?.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            if !a.isEmpty { pick?.address = a.joined(separator: ", ") }
+            if pick?.name == nil, let n = pm.areasOfInterest?.first ?? pm.name, n != pick?.address { pick?.name = n }
+        }
+    }
+}
+
+/// A tapped place: the point (snapped to a named place on the map when one is under the finger), what the map
+/// knows about it, and the address once looked up.
+struct PLNNMapPick {
+    var coord: CLLocationCoordinate2D
+    var name: String?
+    var kind: String?
+    var address: String?
+
+    /// OpenMapTiles' POI classes in Vietnamese (the rest are shown as they are).
+    static func kindVi(_ c: String?) -> String? {
+        guard let c, !c.isEmpty else { return nil }
+        let vi: [String: String] = [
+            "restaurant": "Nhà hàng", "fast_food": "Đồ ăn nhanh", "cafe": "Quán cà phê", "bar": "Quán bar",
+            "beer": "Quán bia", "fuel": "Cây xăng", "hospital": "Bệnh viện", "doctors": "Phòng khám", "pharmacy": "Nhà thuốc",
+            "school": "Trường học", "college": "Trường cao đẳng", "university": "Trường đại học", "bank": "Ngân hàng",
+            "atm": "ATM", "lodging": "Khách sạn / nhà nghỉ", "hotel": "Khách sạn", "shop": "Cửa hàng", "grocery": "Tạp hóa",
+            "supermarket": "Siêu thị", "convenience": "Cửa hàng tiện lợi", "clothing_store": "Cửa hàng quần áo",
+            "mobile_phone": "Cửa hàng điện thoại", "car": "Ô tô", "car_repair": "Sửa xe", "motorcycle": "Xe máy",
+            "parking": "Bãi đỗ xe", "bicycle_parking": "Chỗ để xe đạp", "place_of_worship": "Nơi thờ tự",
+            "park": "Công viên", "playground": "Sân chơi", "stadium": "Sân vận động", "pitch": "Sân thể thao",
+            "museum": "Bảo tàng", "attraction": "Điểm tham quan", "post": "Bưu điện", "police": "Công an",
+            "town_hall": "Ủy ban", "bus": "Bến xe buýt", "railway": "Ga tàu", "airport": "Sân bay", "marketplace": "Chợ",
+            "cinema": "Rạp chiếu phim", "theatre": "Nhà hát", "library": "Thư viện", "toilets": "Nhà vệ sinh",
+            "hairdresser": "Cắt tóc", "laundry": "Giặt là", "office": "Văn phòng", "building": "Tòa nhà",
+            "village": "Làng / xã", "town": "Thị trấn", "city": "Thành phố", "suburb": "Phường / khu", "neighbourhood": "Khu phố",
+            "primary": "Đường chính", "secondary": "Đường lớn", "tertiary": "Đường", "minor": "Đường nhỏ",
+            "service": "Ngõ / hẻm", "trunk": "Quốc lộ", "motorway": "Cao tốc", "path": "Lối đi",
+        ]
+        return vi[c] ?? c.replacingOccurrences(of: "_", with: " ")
     }
 }
 
@@ -73,7 +174,9 @@ struct PLNNOsmMapRep: UIViewRepresentable {
     var jams: [PLNNJam]
     var destination: CLLocationCoordinate2D?
     var running: Bool
+    var pickAt: CLLocationCoordinate2D?
     @Binding var follow: Bool
+    var onTap: (PLNNMapPick?) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -85,6 +188,12 @@ struct PLNNOsmMapRep: UIViewRepresentable {
         v.compassView.compassVisibility = .visible
         v.zoomLevel = 15
         v.userTrackingMode = .follow
+        // tap a place: its card (a double tap still zooms)
+        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped(_:)))
+        for g in v.gestureRecognizers ?? [] where (g as? UITapGestureRecognizer)?.numberOfTapsRequired == 2 {
+            tap.require(toFail: g)
+        }
+        v.addGestureRecognizer(tap)
         return v
     }
 
@@ -100,6 +209,7 @@ struct PLNNOsmMapRep: UIViewRepresentable {
         private var slowSrc: MLNShapeSource?
         private var jamSrc: MLNShapeSource?
         private var destSrc: MLNShapeSource?
+        private var pickSrc: MLNShapeSource?
         private var lastRouteKey = ""
         private var wasRunning = false
 
@@ -137,6 +247,15 @@ struct PLNNOsmMapRep: UIViewRepresentable {
             dot.circleStrokeWidth = NSExpression(forConstantValue: 3)
             style.addLayer(dot)
             destSrc = d
+            let pk = MLNShapeSource(identifier: "nn-pick", shape: nil, options: nil)
+            style.addSource(pk)
+            let pin = MLNCircleStyleLayer(identifier: "nn-pick", source: pk)
+            pin.circleColor = NSExpression(forConstantValue: UIColor.systemPurple)
+            pin.circleRadius = NSExpression(forConstantValue: 8)
+            pin.circleStrokeColor = NSExpression(forConstantValue: UIColor.white)
+            pin.circleStrokeWidth = NSExpression(forConstantValue: 3)
+            style.addLayer(pin)
+            pickSrc = pk
             lastRouteKey = ""
             apply(v)
         }
@@ -160,6 +279,13 @@ struct PLNNOsmMapRep: UIViewRepresentable {
                 destSrc?.shape = f
             } else {
                 destSrc?.shape = nil
+            }
+            if let c = p.pickAt {
+                let f = MLNPointFeature()
+                f.coordinate = c
+                pickSrc?.shape = f
+            } else {
+                pickSrc?.shape = nil
             }
             var fitted = false
             if p.running {
@@ -191,6 +317,39 @@ struct PLNNOsmMapRep: UIViewRepresentable {
                 v.setUserTrackingMode(want, animated: true, completionHandler: nil)
             }
             wasRunning = p.running
+        }
+
+        /// A tap: the named place under the finger (a POI first, else a road or area name), else the bare point;
+        /// a tap while a card is open closes it.
+        @objc func tapped(_ g: UITapGestureRecognizer) {
+            guard g.state == .ended, let v = g.view as? MLNMapView else { return }
+            if parent.pickAt != nil { parent.onTap(nil); return }
+            let pt = g.location(in: v)
+            var best: (d: CGFloat, f: MLNFeature, at: CLLocationCoordinate2D)?
+            var road: MLNFeature?
+            let r = CGRect(x: pt.x - 22, y: pt.y - 22, width: 44, height: 44)
+            for f in v.visibleFeatures(in: r) {
+                guard let n = f.attributes["name"] as? String, !n.isEmpty else { continue }
+                if let p = f as? MLNPointFeature {
+                    let q = v.convert(p.coordinate, toPointTo: v)
+                    let d = hypot(q.x - pt.x, q.y - pt.y)
+                    if best == nil || d < best!.d { best = (d, f, p.coordinate) }
+                } else if road == nil {
+                    road = f
+                }
+            }
+            let at = v.convert(pt, toCoordinateFrom: v)
+            if let b = best {
+                parent.onTap(PLNNMapPick(coord: b.at, name: b.f.attributes["name"] as? String,
+                                     kind: PLNNMapPick.kindVi((b.f.attributes["subclass"] ?? b.f.attributes["class"]) as? String)))
+            } else if let f = road {
+                parent.onTap(PLNNMapPick(coord: at, name: nil,
+                                     kind: [f.attributes["name"] as? String,
+                                            PLNNMapPick.kindVi(f.attributes["class"] as? String)]
+                                         .compactMap { $0 }.joined(separator: " · ")))
+            } else {
+                parent.onTap(PLNNMapPick(coord: at))
+            }
         }
 
         /// The user moved the map: stop following until the location button.

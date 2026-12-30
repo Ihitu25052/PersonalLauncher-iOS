@@ -69,3 +69,6 @@
 
 ## 0.4.118 build 17 — R11X (Nether Navigation 1.6.1 b42)
 - Nav: màn hình chính dùng bản đồ OSM đầy đủ (MapLibre 6.31.0 + style OpenFreeMap liberty, tên đường theo tiếng địa phương) ở cả 2 chế độ (OSM và đọc màn hình Google/Yandex), bỏ Apple Maps; tuyến, đoạn kẹt TomTom, điểm đến vẽ đè lên. Đồng hồ giữ nguyên. Chưa thử trên máy thật.
+
+## 0.4.119 build 18 — R11Y (Nether Navigation 1.6.2 b43)
+- Nav: chạm vào bản đồ điện thoại để chọn một điểm: thẻ hiện tên địa điểm và loại chỗ (từ OSM), địa chỉ (Apple), khoảng cách; nút "Chỉ đường" (chế độ OSM: tìm tuyến và bắt đầu đi; chế độ Google: đặt điểm đến và mở Google Maps dẫn đường xe máy) và "Xem tuyến". Chưa thử trên máy thật.
